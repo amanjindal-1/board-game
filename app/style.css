@@ -39,6 +39,12 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+@property --target-sweep-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @utility landscape-board {
   --board-card-ratio: 7 / 5;
   --hand-card-scale: 1.4;
@@ -164,9 +170,26 @@
   }
 
   .legal-target-outline {
-    @apply pointer-events-none absolute inset-0 z-10 rounded-sm border-[3px] border-accent;
-    box-shadow: inset 0 0 0.4rem var(--color-accent);
-    animation: legal-target-pulse 1.1s ease-in-out infinite;
+    @apply pointer-events-none absolute inset-0 z-10 rounded-sm;
+    box-shadow: inset 0 0 0 2px var(--color-accent), inset 0 0 0.6rem var(--color-accent);
+  }
+
+  .legal-target-outline::before {
+    position: absolute;
+    inset: 0;
+    padding: clamp(3px, 0.45vw, 5px);
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--target-sweep-angle),
+      transparent 0deg 220deg,
+      var(--color-accent) 270deg,
+      #fff5ad 320deg 350deg,
+      transparent 360deg
+    );
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    animation: legal-target-sweep 1.35s linear infinite;
+    content: "";
   }
 
   .move-burst {
@@ -175,13 +198,19 @@
   }
 
   .last-move-marker {
-    @apply absolute inset-1/4 rounded-full border-2 border-current;
-    filter: drop-shadow(0 0 1px var(--color-ink));
-  }
-
-  .last-move-marker::after {
-    @apply absolute inset-[18%] rounded-full border border-current;
-    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid white;
+    border-radius: 50%;
+    --chip-ring: color-mix(in srgb, currentColor 35%, white);
+    background: radial-gradient(
+      circle closest-side at center,
+      transparent 28%,
+      var(--chip-ring) 30% 36%,
+      transparent 38% 58%,
+      var(--chip-ring) 60% 66%,
+      transparent 68%
+    ) currentColor;
   }
 
   .move-burst-ring {
@@ -204,8 +233,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .legal-target-outline {
-      animation: none;
+    .legal-target-outline::before {
+      display: none;
     }
 
     .move-burst-ring {
@@ -214,12 +243,8 @@
   }
 }
 
-@keyframes legal-target-pulse {
-  0%, 100% { opacity: 0.65; }
-  45% {
-    opacity: 1;
-    box-shadow: inset 0 0 0.9rem var(--color-accent), 0 0 0.45rem var(--color-accent);
-  }
+@keyframes legal-target-sweep {
+  to { --target-sweep-angle: 360deg; }
 }
 
 @keyframes move-burst-ring {
