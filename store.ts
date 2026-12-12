@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import pg from 'pg'
 import type { Match, PlayerCount } from './game.ts'
+import type { PlayerColor } from './features/linebound/player-colors.ts'
 
 export type Room = {
   code: string; version: number; expires: number; data: {
     gameId: 'linebound'; status: 'waiting' | 'playing' | 'finished'
     playerCount?: PlayerCount
-    seats: { name: string; hash: string }[]; match: Match | null
+    seats: { name: string; hash: string; color?: PlayerColor }[]; match: Match | null
   }
 }
 const pgPool = process.env.DATABASE_URL ? new pg.Pool({ connectionString: process.env.DATABASE_URL }) : null

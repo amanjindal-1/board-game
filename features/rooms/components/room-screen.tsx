@@ -11,15 +11,17 @@ import { NameForm } from "./name-form";
 
 export function RoomClient({ code }: { code: string }) {
   const path = "/api/rooms/" + code;
-  const [room, setRoom] = useState<Room>();
+  const [roomUpdate, setRoomUpdate] = useState<{ room: Room; animateMove: boolean }>();
+  const room = roomUpdate?.room;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(false);
   const [copied, setCopied] = useState(false);
   const accept = (next: Room) =>
-    setRoom((previous) =>
-      !previous || next.version >= previous.version ? next : previous,
-    );
+    setRoomUpdate((previous) => {
+      if (previous && next.version <= previous.room.version) return previous;
+      return { room: next, animateMove: Boolean(previous?.room.game) };
+    });
   useEffect(() => {
     let active = true;
     roomRequest(path)
@@ -133,7 +135,8 @@ export function RoomClient({ code }: { code: string }) {
             <NameForm
               label="Join room"
               busy={busy}
-              submit={(name) => void submit("/join", { name })}
+              takenColors={room.seatColors}
+              submit={(name, color) => void submit("/join", { name, color })}
             />
           </>
         ) : (
@@ -143,6 +146,7 @@ export function RoomClient({ code }: { code: string }) {
         <Screen
           key={room.version}
           room={room}
+          animateMove={roomUpdate.animateMove}
           busy={busy || !live}
           action={(action) => void submit("/action", { action })}
         />

@@ -14,10 +14,11 @@ async function request(path, payload, cookie) {
 for (const playerCount of [2, 3]) await playMatch(playerCount)
 
 async function playMatch(playerCount) {
-  const host = await request('', {gameId: 'linebound', name: 'Host', ...(playerCount === 3 && {playerCount})})
+  const host = await request('', {gameId: 'linebound', name: 'Host', color: 'purple', ...(playerCount === 3 && {playerCount})})
   assert.equal(host.status, 201)
   const path = '/' + host.data.code
-  const contenders = await Promise.all(['Friend', 'Guest'].map(name => request(path + '/join', {name, version: 0})))
+  assert.equal((await request(path + '/join', {name: 'Friend', color: 'purple', version: 0})).status, 409)
+  const contenders = await Promise.all(['Friend', 'Guest'].map(name => request(path + '/join', {name, color: 'amber', version: 0})))
   const friend = contenders.find(r => r.status === 200)
   assert.ok(friend)
   assert.deepEqual(contenders.map(r => r.status).sort(), [200, 409])
@@ -43,6 +44,9 @@ async function playMatch(playerCount) {
   try {
     const sessions = await Promise.all(credentials.map(connect))
     let current = sessions.map(session => session.state)
+    for (const {seatColors} of current) {
+      assert.deepEqual(seatColors, playerCount === 3 ? ['purple', 'amber', 'teal'] : ['purple', 'amber'])
+    }
     for (const {game} of current) assert.equal(game.hand.length, playerCount === 3 ? 6 : 7)
     assert.equal(new Set(current.flatMap(({game}) => game.hand.map(card => card.id))).size, playerCount * (playerCount === 3 ? 6 : 7))
     for (let i = 0; i < 300 && current[0].game.result === null; i++) {

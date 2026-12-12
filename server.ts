@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { WebSocket, WebSocketServer } from 'ws'
 import type { Seat } from './game.ts'
 import * as linebound from './game.ts'
+import { defaultPlayerColors, isPlayerColor } from './features/linebound/player-colors.ts'
 import type { Room } from './store.ts'
 
 const dev = !process.argv.includes('--production')
@@ -29,11 +30,13 @@ const originOK = (req: IncomingMessage) => {
   const protocol = process.env.RENDER || req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'
   return req.headers.origin === (process.env.APP_ORIGIN || protocol + '://' + req.headers.host)
 }
+const seatColors = (room: Room) => room.data.seats.map(({ color }, index) => color ?? defaultPlayerColors[index])
 function snapshot(room: Room, seat: number) {
   return {
     code: room.code, gameId: room.data.gameId, status: room.data.status, version: room.version,
     playerCount: room.data.playerCount ?? 2, joinedCount: room.data.seats.length,
     seats: seat < 0 ? [] : room.data.seats.map(({ name }) => name), seat,
+    seatColors: seatColors(room),
     game: seat < 0 || !room.data.match ? null : games[room.data.gameId].view(room.data.match, seat as Seat)
   }
 }
@@ -77,10 +80,12 @@ async function request(req: IncomingMessage, res: ServerResponse) {
     if (!name || name.length > 24 || data.gameId !== 'linebound') return json(res, 400, { error: 'Choose a game and enter a name of 1–24 characters.' })
     const playerCount = data.playerCount ?? 2
     if (playerCount !== 2 && playerCount !== 3) return json(res, 400, { error: 'Choose 2 or 3 players.' })
+    const color = data.color === undefined ? defaultPlayerColors[0] : data.color
+    if (!isPlayerColor(color)) return json(res, 400, { error: 'Choose a valid chip color.' })
     const token = randomBytes(32).toString('hex')
     const room: Room = {
       code: randomBytes(9).toString('hex'), version: 0, expires: Date.now() + 86400000,
-      data: { gameId: data.gameId, playerCount, status: 'waiting', seats: [{ name, hash: hash(token) }], match: null }
+      data: { gameId: data.gameId, playerCount, status: 'waiting', seats: [{ name, hash: hash(token), color }], match: null }
     }
     await store.insert(room)
     setSeat(res, room, token)
@@ -107,9 +112,13 @@ async function request(req: IncomingMessage, res: ServerResponse) {
     if (room.data.status !== 'waiting') return json(res, 409, { error: 'This room is full.' })
     const name = typeof data.name === 'string' ? data.name.trim() : ''
     if (!name || name.length > 24) return json(res, 400, { error: 'Enter a name of 1–24 characters.' })
+    const takenColors = seatColors(room)
+    const color = data.color === undefined ? defaultPlayerColors.find(option => !takenColors.includes(option)) : data.color
+    if (!isPlayerColor(color)) return json(res, 400, { error: 'Choose a valid chip color.' })
+    if (takenColors.includes(color)) return json(res, 409, { error: 'That color is taken. Choose another chip color.' })
     token = randomBytes(32).toString('hex')
     responseSeat = room.data.seats.length
-    room.data.seats.push({ name, hash: hash(token) })
+    room.data.seats.push({ name, hash: hash(token), color })
     const playerCount = room.data.playerCount ?? 2
     if (room.data.seats.length === playerCount) {
       room.data.match = games[room.data.gameId].initial(playerCount)

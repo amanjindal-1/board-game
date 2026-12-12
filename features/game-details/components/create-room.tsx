@@ -14,13 +14,13 @@ export function CreateRoom({ gameId }: { gameId: string }) {
       <NameForm
         label="Create room"
         busy={busy}
-        submit={async (name) => {
+        submit={async (name, color) => {
           setBusy(true);
           setError("");
           try {
             location.assign(
               "/rooms/" +
-                (await roomRequest("/api/rooms", { gameId, name, playerCount })).code,
+                (await roomRequest("/api/rooms", { gameId, name, playerCount, color })).code,
             );
           } catch (reason) {
             setError((reason as Error).message);

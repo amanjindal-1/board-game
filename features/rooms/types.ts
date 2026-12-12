@@ -1,5 +1,6 @@
 import type { catalog } from "../../catalog";
 import type { LineboundView } from "../linebound/types";
+import type { PlayerColor } from "../linebound/player-colors";
 import type { PlayerCount } from "../../game";
 
 export type Room = {
@@ -11,5 +12,6 @@ export type Room = {
   playerCount: PlayerCount;
   joinedCount: number;
   seats: string[];
+  seatColors: PlayerColor[];
   game: LineboundView | null;
 };

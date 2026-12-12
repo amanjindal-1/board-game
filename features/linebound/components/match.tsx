@@ -13,10 +13,12 @@ import { PlayerChip } from "./player-chip";
 
 export function Linebound({
   room,
+  animateMove,
   busy,
   action,
 }: {
   room: Room;
+  animateMove: boolean;
   busy: boolean;
   action: (data: object) => void;
 }) {
@@ -27,6 +29,7 @@ export function Linebound({
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
   const latest = game.lastMove;
+  const opponentChipMove = latest && "cell" in latest && latest.seat !== room.seat ? latest : undefined;
   let moveDescription = "";
   if (latest) {
     const name = room.seats[latest.seat];
@@ -65,8 +68,10 @@ export function Linebound({
       <Board
         game={game}
         seats={room.seats}
+        seatColors={room.seatColors}
         targets={myTurn ? card?.cells : undefined}
         cell={cell}
+        moveBurst={animateMove ? opponentChipMove : undefined}
         busy={busy}
         onSelect={(target) => {
           if ((card?.lines[target]?.length || 0) > 1) setCell(target);
@@ -80,7 +85,7 @@ export function Linebound({
         >
           {status}
         </h2>
-        <p role="status" className="rounded-md bg-square p-2 text-sm text-muted empty:hidden">
+        <p role="status" className={opponentChipMove ? "sr-only" : "rounded-md bg-square p-2 text-sm text-muted empty:hidden"}>
           {moveDescription}
         </p>
         {room.seats.map((name, index) => (
@@ -88,7 +93,7 @@ export function Linebound({
             className="flex items-center gap-3 border-b border-line py-2 wrap-anywhere"
             key={index}
           >
-            <PlayerChip seat={index} />
+            <PlayerChip seat={index} color={room.seatColors[index]} />
             <span>
               {name}
               {index === room.seat ? " (you)" : ""}

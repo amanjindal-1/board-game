@@ -75,4 +75,54 @@
   .secondary {
     @apply border border-line bg-panel hover:bg-square;
   }
+
+  .move-burst {
+    @apply pointer-events-none absolute inset-0 z-10;
+  }
+
+  .move-burst-ring {
+    @apply absolute inset-0 rounded-sm border-2 border-current;
+    animation: move-burst-ring 850ms ease-out both;
+  }
+
+  .move-burst-spark {
+    @apply absolute inset-0;
+  }
+
+  .move-burst-spark::after {
+    @apply absolute top-1/2 left-1/2 h-2 w-1 rounded-full bg-current;
+    content: "";
+    animation: move-burst-spark 650ms ease-out both;
+  }
+
+  .move-burst-spark:nth-of-type(even)::after {
+    @apply bg-amber-400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .move-burst-spark {
+      display: none;
+    }
+
+    .move-burst-ring {
+      animation-name: move-burst-fade;
+    }
+  }
+}
+
+@keyframes move-burst-ring {
+  0% { opacity: 0; transform: scale(.65); }
+  20% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes move-burst-spark {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateY(-4px) scale(.5); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateY(clamp(-36px, -5vw, -14px)) rotate(65deg); }
+}
+
+@keyframes move-burst-fade {
+  0%, 35% { opacity: 1; }
+  100% { opacity: 0; }
 }
