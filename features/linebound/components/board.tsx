@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { PlayerColor } from "../player-colors";
 import type { LineboundView } from "../types";
 import { cardName, squareName } from "../utils";
@@ -14,6 +15,7 @@ const orientationClasses: Record<BoardOrientation, string> = {
 const confettiColors = ["currentColor", "#fbbf24", "#fb7185", "#2dd4bf"];
 
 type Props = {
+  ref?: Ref<HTMLDivElement>;
   game: Pick<LineboundView, "layout" | "board" | "claims" | "standardDeck">;
   seats?: string[];
   seatColors?: PlayerColor[];
@@ -28,6 +30,7 @@ type Props = {
 };
 
 export function Board({
+  ref,
   game,
   seats = [],
   seatColors = [],
@@ -47,7 +50,10 @@ export function Board({
       : new Set(game.claims[winner].flatMap((line) => line.cells));
   return (
     <div
-      className={`relative grid w-full grid-cols-10 gap-0.5 self-start rounded-lg bg-table p-1 sm:gap-1 sm:p-2 ${orientationClasses[orientation]}`}
+      ref={ref}
+      className={`linebound-board relative grid w-full grid-cols-10 self-start rounded-lg bg-table ${orientationClasses[orientation]}`}
+      data-standard-deck={game.standardDeck || undefined}
+      data-playable={!!onSelect || undefined}
       aria-label="Linebound board"
     >
       {game.layout.map((symbol, i) => {
@@ -72,7 +78,6 @@ export function Board({
             key={i}
             type="button"
             disabled={!legal || busy}
-            data-standard-deck={game.standardDeck}
             className={`board-tile relative grid w-full min-w-0 place-items-center rounded-sm border text-sm sm:border-2 sm:text-lg ${tone} ${frame}`}
             aria-label={
               squareName(i) +

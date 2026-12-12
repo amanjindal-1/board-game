@@ -93,12 +93,34 @@
 }
 
 @layer components {
-  .board-tile {
-    aspect-ratio: var(--board-symbol-ratio, 1);
+  .linebound-board {
+    --board-gap: --spacing(0.5);
+    --board-padding: --spacing(1);
+    --board-tile-ratio: var(--board-symbol-ratio, 1);
+    gap: var(--board-gap);
+    padding: var(--board-padding);
+
+    @variant sm {
+      --board-gap: --spacing(1);
+      --board-padding: --spacing(2);
+    }
   }
 
-  .board-tile[data-standard-deck] {
-    aspect-ratio: var(--board-card-ratio, 5 / 7);
+  .linebound-board[data-standard-deck] {
+    --board-tile-ratio: var(--board-card-ratio, 5 / 7);
+  }
+
+  .linebound-board[data-playable] {
+    /* Account for the nine gaps and outer padding before scaling the tiles. */
+    --board-grid-spacing: calc(9 * var(--board-gap) + 2 * var(--board-padding));
+    max-width: calc(
+      (95vh - var(--board-grid-spacing)) * (var(--board-tile-ratio)) +
+      var(--board-grid-spacing)
+    );
+  }
+
+  .board-tile {
+    aspect-ratio: var(--board-tile-ratio);
   }
 
   .board-card-face {

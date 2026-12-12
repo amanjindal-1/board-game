@@ -149,13 +149,15 @@ export function RoomClient({ code }: { code: string }) {
         <h1
           className={
             room.game
-              ? "text-3xl font-bold tracking-tight"
+              ? room.status === "playing"
+                ? "sr-only"
+                : "text-3xl font-bold tracking-tight"
               : "text-5xl font-bold tracking-tighter"
           }
         >
           {catalog[room.gameId].name}
         </h1>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
           {busy && room.game && (
             <Spinner aria-label="Submitting game action" className="text-accent motion-reduce:animate-none" />
           )}

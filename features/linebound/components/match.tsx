@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
 import { directions } from "../../../catalog";
@@ -31,6 +31,18 @@ export function Linebound({
   const game = room.game!;
   const [selected, setSelected] = useState<number>();
   const [cell, setCell] = useState<number>();
+  const [handCardWidth, setHandCardWidth] = useState<number>();
+  const measureBoardCard = useCallback((board: HTMLDivElement | null) => {
+    const face = board?.querySelector<HTMLImageElement>(".board-card-face");
+    if (!face) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      // The unrotated width keeps hand cards upright at the board's scale.
+      setHandCardWidth(entry.contentRect.width);
+    });
+    observer.observe(face);
+    return () => observer.disconnect();
+  }, []);
   const card = game.hand.find((item) => item.id === selected);
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
@@ -83,6 +95,7 @@ export function Linebound({
   return (
     <div className="grid gap-6 md:flex-1 md:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]">
       <Board
+        ref={measureBoardCard}
         game={game}
         seats={room.seats}
         seatColors={room.seatColors}
@@ -165,11 +178,12 @@ export function Linebound({
                   type="button"
                   variant="outline"
                   key={item.id}
-                  className={`min-h-11 min-w-10 rounded-lg border border-line bg-square font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent ${
+                  className={`border border-line bg-square font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent ${
                     game.standardDeck
-                      ? "h-auto w-14 overflow-hidden p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
-                      : "px-2"
+                      ? "h-auto w-14 overflow-hidden rounded-sm border-0 p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
+                      : "min-h-11 min-w-10 rounded-lg px-2"
                   }`}
+                  style={game.standardDeck ? { width: handCardWidth } : undefined}
                   aria-pressed={selected === item.id}
                   disabled={!myTurn || busy}
                   aria-label={
