@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function ThemeToggle() {
   function toggleTheme() {
     const root = document.documentElement;
@@ -13,13 +15,13 @@ export function ThemeToggle() {
   }
 
   return (
-    <button
+    <Button
       type="button"
       onClick={toggleTheme}
-      className="secondary px-3 text-sm"
+      variant="outline"
     >
       <span className="dark:hidden">Dark mode</span>
       <span className="hidden dark:inline">Light mode</span>
-    </button>
+    </Button>
   );
 }

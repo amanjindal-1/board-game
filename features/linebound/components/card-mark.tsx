@@ -20,7 +20,7 @@ export function CardMark({
         draggable={false}
         className={
           board
-            ? "pointer-events-none absolute inset-0 size-full object-fill"
+            ? "board-card-face"
             : "block h-full max-h-14 w-full object-contain"
         }
       />

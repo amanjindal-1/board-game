@@ -55,29 +55,62 @@ async function playMatch(playerCount) {
     }
     for (const {game} of current) assert.equal(game.hand.length, playerCount === 3 ? 6 : 7)
     assert.equal(new Set(current.flatMap(({game}) => game.hand.map(card => card.id))).size, playerCount * (playerCount === 3 ? 6 : 7))
-    for (let i = 0; i < 300 && current[0].game.result === null; i++) {
-      const turn = current[0].game.turn
-      const {game, version} = current[turn]
-      const card = game.hand.find(card => card.cells.length) || game.hand.find(card => card.exchange)
-      const cell = card?.cells[0]
-      const line = card?.lines[cell]?.[0]
-      const action = cell !== undefined ? {type: 'play', cardId: card.id, cell, lineStart: line?.cells[0], direction: line?.direction}
-        : card ? {type: 'exchange', cardId: card.id} : {type: 'pass'}
+    const wins = Array(playerCount).fill(0)
+    let draws = 0
+    for (const round of [1, 2]) {
+      assert.deepEqual(current[0].score, {wins, draws, roundsCompleted: round - 1})
+      assert.equal((await request(path + '/next-round', {version: current[0].version}, credentials[0])).status, 409)
+      for (let i = 0; i < 300 && current[0].game.result === null; i++) {
+        const turn = current[0].game.turn
+        const {game, version} = current[turn]
+        const card = game.hand.find(card => card.cells.length) || game.hand.find(card => card.exchange)
+        const cell = card?.cells[0]
+        const line = card?.lines[cell]?.[0]
+        const action = cell !== undefined ? {type: 'play', cardId: card.id, cell, lineStart: line?.cells[0], direction: line?.direction}
+          : card ? {type: 'exchange', cardId: card.id} : {type: 'pass'}
+        const updates = sessions.map(({socket}) => once(socket, 'message'))
+        const response = await request(path + '/action', {version, action}, credentials[turn])
+        assert.equal(response.status, 200, JSON.stringify(response.data))
+        current = (await Promise.all(updates)).map(([data]) => JSON.parse(data))
+        for (const {game: updated} of current) assert.deepEqual(updated.board, current[0].game.board)
+        if (action.type !== 'exchange') assert.equal(current[0].game.turn, (turn + 1) % playerCount)
+        if (i === 0 || current[0].game.result !== null) {
+          assert.equal((await request(path + '/action', {version, action}, credentials[turn])).status, 409)
+        }
+      }
+      const {game: {result}, version, score, seats, seatColors} = current[0]
+      assert.notEqual(result, null, 'round finished')
+      if (result === 'draw') draws++
+      else wins[result]++
+      for (const state of current) {
+        assert.equal(state.game.result, result)
+        assert.deepEqual(state.score, {wins, draws, roundsCompleted: round})
+      }
+      if (round === 2) break
+      assert.equal((await request(path + '/next-round', {version})).status, 403)
       const updates = sessions.map(({socket}) => once(socket, 'message'))
-      const response = await request(path + '/action', {version, action}, credentials[turn])
-      assert.equal(response.status, 200, JSON.stringify(response.data))
+      const starters = await Promise.all(credentials.slice(0, 2).map(cookie => request(path + '/next-round', {version}, cookie)))
+      assert.deepEqual(starters.map(response => response.status).sort(), [200, 409])
       current = (await Promise.all(updates)).map(([data]) => JSON.parse(data))
-      for (const {game: updated} of current) assert.deepEqual(updated.board, current[0].game.board)
-      if (action.type !== 'exchange') assert.equal(current[0].game.turn, (turn + 1) % playerCount)
-      if (i === 0) assert.equal((await request(path + '/action', {version, action}, credentials[turn])).status, 409)
+      for (const state of current) {
+        assert.equal(state.code, host.data.code)
+        assert.equal(state.version, version + 1)
+        assert.equal(state.status, 'playing')
+        assert.equal(state.game.result, null)
+        assert.equal(state.game.lastMove, undefined)
+        assert.ok(state.game.board.every(cell => cell === null))
+        assert.ok(state.game.claims.every(lines => lines.length === 0))
+        assert.equal(state.game.hand.length, playerCount === 3 ? 6 : 7)
+        assert.deepEqual(state.seatColors, seatColors)
+        assert.deepEqual(state.seats, seats)
+        assert.deepEqual(state.score, score)
+      }
     }
-    assert.notEqual(current[0].game.result, null, 'match finished')
-    for (const {game} of current) assert.equal(game.result, current[0].game.result)
     const last = playerCount - 1
     sessions[last].socket.close()
     const reconnect = await connect(credentials[last])
     assert.deepEqual(reconnect.state, current[last])
-    console.log(playerCount + '-player live match, seat race, private views, stale write and reconnect passed.')
+    console.log(playerCount + '-player live rounds, saved scores, next-round race, and reconnect passed.')
   } finally {
     for (const socket of clients) socket.close()
   }

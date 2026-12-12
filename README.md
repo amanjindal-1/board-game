@@ -17,3 +17,24 @@ Next.js routes live in `app`. Frontend code lives in `features`, grouped by cata
 ## Deploy on Render
 
 Connect this repository as a Render Blueprint. Set `DATABASE_URL` to the connection string for a dedicated Neon database. The start command runs the idempotent schema migration, then starts the Next.js and WebSocket server. The health check verifies that the room table is accessible. Use one service instance so both players receive room events from the same process. Set `APP_ORIGIN` to the public HTTPS origin if a custom proxy changes the incoming Host header.
+
+## Build the installers
+
+Both clients open the HTTPS deployment configured in `packaging/server-url.txt`. Build from the repository root.
+
+For Windows x64, use Node.js 24 and run:
+
+```powershell
+npm --prefix packaging/windows ci
+npm --prefix packaging/windows run dist
+```
+
+The portable executable is generated at `packaging/windows/dist/Sideboard.exe`. Run it directly to open Sideboard.
+
+For Android, use JDK 17 or 21, Gradle 9.9.4, Android SDK Platform 37 and Android SDK Build-Tools 36.0.0. Set `JAVA_HOME` to the JDK directory and `ANDROID_HOME` to the SDK directory. Add Gradle's `bin` directory to `Path`, then run:
+
+```powershell
+gradle -p packaging/android :app:assembleDebug
+```
+
+The sideloadable test APK is generated at `packaging/android/app/build/outputs/apk/debug/app-debug.apk`. It uses Android's debug signing key.

@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Raleway Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
 
 @theme {
   --color-ground: #f0f7ff;
@@ -16,7 +22,32 @@
   --color-player-three: #344bd2;
 }
 
+@theme inline {
+  --color-background: var(--color-panel);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-on-accent);
+  --color-secondary: var(--color-square);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent-foreground: var(--color-on-accent);
+  --color-muted-foreground: var(--color-muted);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-accent);
+  --color-destructive: var(--color-player-two);
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@utility landscape-board {
+  --board-card-ratio: 7 / 5;
+  --board-symbol-ratio: 7 / 5;
+  --board-face-width: 71.4286%;
+  --board-face-height: 140%;
+  --board-face-rotation: 90deg;
+  --board-chip-width: 40%;
+  max-width: max(15rem, calc((100dvh - 11rem) * 1.4));
+}
 
 @layer base {
   html {
@@ -25,23 +56,27 @@
 
   html[data-theme="dark"] {
     color-scheme: dark;
-    --color-ground: #10182d;
-    --color-panel: #192541;
-    --color-ink: #f3f7ff;
-    --color-muted: #becdea;
-    --color-line: #52698f;
-    --color-accent: #afbbff;
-    --color-on-accent: #121b39;
-    --color-accent-soft: #34487f;
-    --color-table: #253c61;
-    --color-square: #324a70;
-    --color-player-one: #52e6bc;
-    --color-player-two: #ff89a8;
-    --color-player-three: #aab9ff;
+    --color-ground: #121714;
+    --color-panel: #1b231e;
+    --color-ink: #f4f0e6;
+    --color-muted: #b0bcb2;
+    --color-line: #43544b;
+    --color-accent: #f2c46d;
+    --color-on-accent: #21190e;
+    --color-accent-soft: #4a3b24;
+    --color-table: #233b30;
+    --color-square: #28362f;
+    --color-player-one: #53dbb4;
+    --color-player-two: #ff86a4;
+    --color-player-three: #99afff;
   }
 
   body {
-    @apply bg-ground text-ink antialiased;
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
   }
 
   button:enabled,
@@ -53,27 +88,29 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
 
-  input {
-    @apply min-h-11 max-w-full rounded-lg border border-line bg-panel px-3 placeholder:text-muted;
-  }
-
   [role="alert"] {
     @apply text-accent;
   }
 }
 
 @layer components {
-  .button,
-  .secondary {
-    @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 font-semibold disabled:opacity-60 motion-safe:active:scale-[.98];
+  .board-tile {
+    aspect-ratio: var(--board-symbol-ratio, 1);
   }
 
-  .button {
-    @apply bg-accent text-on-accent hover:brightness-95;
+  .board-tile[data-standard-deck] {
+    aspect-ratio: var(--board-card-ratio, 5 / 7);
   }
 
-  .secondary {
-    @apply border border-line bg-panel hover:bg-square;
+  .board-card-face {
+    @apply pointer-events-none absolute top-1/2 left-1/2 max-w-none object-fill;
+    width: var(--board-face-width, 100%);
+    height: var(--board-face-height, 100%);
+    transform: translate(-50%, -50%) rotate(var(--board-face-rotation, 0deg));
+  }
+
+  [data-theme="dark"] .board-card-face {
+    filter: brightness(0.9);
   }
 
   .move-burst {
@@ -97,6 +134,16 @@
 
   .move-burst-spark:nth-of-type(even)::after {
     @apply bg-amber-400;
+  }
+
+  .win-confetti-piece {
+    @apply absolute -top-4 h-2.5 w-1.5 rounded-sm;
+    animation: win-confetti-fall 1.7s ease-out both;
+  }
+
+  .win-confetti-piece:nth-child(odd) {
+    --confetti-drift: -4rem;
+    --confetti-turn: -1.5turn;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -147,5 +194,15 @@
   }
   100% {
     opacity: 0;
+  }
+}
+
+@keyframes win-confetti-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0turn); }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--confetti-drift, 4rem), min(70dvh, 32rem)) rotate(var(--confetti-turn, 1.5turn));
   }
 }

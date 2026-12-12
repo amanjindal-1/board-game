@@ -2,25 +2,31 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Trophy } from "lucide-react";
 import { directions } from "../../../catalog";
 import type { Line } from "../../../game";
 import type { Room } from "../../rooms/types";
 import { CardMark } from "./card-mark";
 
 import { cardName, squareName } from "../utils";
-import { Board } from "./board";
+import { Board, type BoardOrientation } from "./board";
 import { PlayerChip } from "./player-chip";
 
 export function Linebound({
   room,
   animateMove,
+  orientation,
   busy,
   action,
+  nextRound,
 }: {
   room: Room;
   animateMove: boolean;
+  orientation: BoardOrientation;
   busy: boolean;
   action: (data: object) => void;
+  nextRound: () => void;
 }) {
   const game = room.game!;
   const [selected, setSelected] = useState<number>();
@@ -29,6 +35,9 @@ export function Linebound({
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
   const latest = game.lastMove;
+  const winner = typeof game.result === "number" ? game.result : undefined;
+  const { wins, draws, roundsCompleted } = room.score;
+  const round = roundsCompleted + Number(game.result === null);
   const opponentChipMove =
     latest && "cell" in latest && latest.seat !== room.seat
       ? latest
@@ -77,9 +86,12 @@ export function Linebound({
         game={game}
         seats={room.seats}
         seatColors={room.seatColors}
+        orientation={orientation}
         targets={myTurn ? card?.cells : undefined}
         cell={cell}
         moveBurst={animateMove ? opponentChipMove : undefined}
+        winner={winner}
+        celebrateWinner={animateMove && winner !== undefined}
         busy={busy}
         onSelect={(target) => {
           if ((card?.lines[target]?.length || 0) > 1) setCell(target);
@@ -87,12 +99,18 @@ export function Linebound({
         }}
       />
       <aside className="rounded-xl border border-line bg-panel p-4 sm:p-5">
-        <h2
-          className="mb-3 text-xl font-bold tracking-tight"
-          aria-live="polite"
-        >
-          {status}
-        </h2>
+        <p className="mb-1 text-sm font-semibold text-muted">Round {round}</p>
+        <div className={winner === undefined ? "mb-3" : "mb-4 flex items-center gap-3 rounded-lg bg-accent-soft px-3 py-4"}>
+          {winner !== undefined && (
+            <Trophy aria-hidden="true" className="size-6 shrink-0 text-accent" />
+          )}
+          <h2
+            className="min-w-0 text-xl font-bold tracking-tight wrap-anywhere"
+            aria-live="polite"
+          >
+            {status}
+          </h2>
+        </div>
         <p
           role="status"
           className={
@@ -103,9 +121,12 @@ export function Linebound({
         >
           {moveDescription}
         </p>
+        <p className="mt-3 text-sm text-muted">
+          {roundsCompleted} {roundsCompleted === 1 ? "round" : "rounds"} completed · {draws} {draws === 1 ? "draw" : "draws"}
+        </p>
         {room.seats.map((name, index) => (
           <div
-            className="flex items-center gap-3 border-b border-line py-2 wrap-anywhere"
+            className={`flex items-center gap-3 py-2 wrap-anywhere ${index === winner ? "rounded-md bg-accent-soft px-2 font-semibold" : "border-b border-line"}`}
             key={index}
           >
             <PlayerChip seat={index} color={room.seatColors[index]} />
@@ -118,18 +139,31 @@ export function Linebound({
                   .join(" · ") || "No claimed lines"}
               </small>
             </span>
+            {index === winner && (
+              <span className="text-xs font-semibold text-accent">Winner</span>
+            )}
+            <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums">
+              {wins[index]} {wins[index] === 1 ? "win" : "wins"}
+            </span>
           </div>
         ))}
         {game.result !== null ? (
-          <Link className="button" href="/games/linebound">
-            Create new room
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button type="button" disabled={busy} onClick={nextRound}>
+              Play next round
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/games/linebound">Create new room</Link>
+            </Button>
+          </div>
         ) : (
           <>
             <h3 className="my-3 font-bold">Your hand</h3>
             <div className="mb-4 flex flex-wrap gap-1.5">
               {game.hand.map((item) => (
-                <button
+                <Button
+                  type="button"
+                  variant="outline"
                   key={item.id}
                   className="min-h-11 min-w-10 rounded-lg border border-line bg-square px-2 font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
                   aria-pressed={selected === item.id}
@@ -151,39 +185,42 @@ export function Linebound({
                   ) : (
                     cardName(item.symbol, game.standardDeck)
                   )}
-                </button>
+                </Button>
               ))}
             </div>
             {card?.exchange && (
-              <button
-                className="secondary"
+              <Button
+                type="button"
+                variant="outline"
                 disabled={busy}
                 onClick={() => action({ type: "exchange", cardId: card.id })}
               >
                 Exchange blocked card
-              </button>
+              </Button>
             )}
             {game.canPass && (
-              <button
-                className="secondary"
+              <Button
+                type="button"
+                variant="outline"
                 disabled={busy}
                 onClick={() => action({ type: "pass" })}
               >
                 Pass turn
-              </button>
+              </Button>
             )}
             {cell !== undefined && choices.length > 1 && (
               <div className="space-x-2">
                 <h3 className="my-3 font-bold">Choose a line to claim</h3>
                 {choices.map((line) => (
-                  <button
+                  <Button
+                    type="button"
+                    variant="outline"
                     key={line.cells.join(",")}
-                    className="secondary"
                     disabled={busy}
                     onClick={() => play(cell, line)}
                   >
                     {directions[line.direction]} · {squareName(line.cells[0])}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}

@@ -14,7 +14,7 @@ import {
 } from "./features/linebound/player-colors.ts";
 import type { Seat } from "./game.ts";
 import * as linebound from "./game.ts";
-import type { Room } from "./store.ts";
+import type { Room, RoundScore } from "./store.ts";
 
 const dev = !process.argv.includes("--production");
 if (!dev) Object.assign(process.env, { NODE_ENV: "production" });
@@ -58,7 +58,17 @@ const seatColors = (room: Room) =>
   room.data.seats.map(
     ({ color }, index) => color ?? defaultPlayerColors[index],
   );
+function roundScore(room: Room): RoundScore {
+  if (room.data.score) return room.data.score;
+  // A room saved before rounds were added can contain one completed match.
+  const result = room.data.match?.result;
+  return {
+    wins: room.data.seats.map((_, index) => Number(result === index)),
+    draws: Number(result === "draw"),
+  };
+}
 function snapshot(room: Room, seat: number) {
+  const score = roundScore(room);
   return {
     code: room.code,
     gameId: room.data.gameId,
@@ -69,6 +79,10 @@ function snapshot(room: Room, seat: number) {
     seats: seat < 0 ? [] : room.data.seats.map(({ name }) => name),
     seat,
     seatColors: seatColors(room),
+    score: {
+      ...score,
+      roundsCompleted: score.wins.reduce((total, wins) => total + wins, score.draws),
+    },
     game:
       seat < 0 || !room.data.match
         ? null
@@ -182,7 +196,7 @@ async function request(req: IncomingMessage, res: ServerResponse) {
     setSeat(res, room, token);
     return json(res, 201, snapshot(room, 0));
   }
-  const route = /^\/api\/rooms\/([a-f0-9]{18})(?:\/(join|action))?$/.exec(path);
+  const route = /^\/api\/rooms\/([a-f0-9]{18})(?:\/(join|action|next-round))?$/.exec(path);
   if (!route) return json(res, 404, { error: "Room not found." });
   const room = await store.get(route[1]);
   if (!room || Number(room.expires) <= Date.now())
@@ -197,7 +211,7 @@ async function request(req: IncomingMessage, res: ServerResponse) {
   if (!data) return json(res, 400, { error: "Invalid request." });
   if (route[2] === "join" && seat >= 0)
     return json(res, 200, snapshot(room, seat));
-  if (route[2] === "action" && seat < 0)
+  if (route[2] !== "join" && seat < 0)
     return json(res, 403, { error: "Join the room first." });
   if (room.version !== data.version)
     return json(res, 409, { error: "The room changed. Try again." });
@@ -229,9 +243,16 @@ async function request(req: IncomingMessage, res: ServerResponse) {
       room.data.match = games[room.data.gameId].initial(playerCount);
       room.data.status = "playing";
     }
+  } else if (route[2] === "next-round") {
+    if (room.data.status !== "finished")
+      return json(res, 409, { error: "Finish the current round first." });
+    room.data.score = roundScore(room);
+    room.data.match = games[room.data.gameId].initial(room.data.playerCount ?? 2);
+    room.data.status = "playing";
   } else {
     if (!room.data.match || !data.action || typeof data.action !== "object")
       return json(res, 400, { error: "Invalid game action." });
+    const score = roundScore(room);
     try {
       room.data.match = games[room.data.gameId].move(
         room.data.match,
@@ -241,7 +262,13 @@ async function request(req: IncomingMessage, res: ServerResponse) {
     } catch (error) {
       return json(res, 400, { error: (error as Error).message });
     }
-    if (room.data.match.result !== null) room.data.status = "finished";
+    const result = room.data.match.result;
+    if (result !== null) {
+      if (result === "draw") score.draws++;
+      else score.wins[result]++;
+      room.data.score = score;
+      room.data.status = "finished";
+    }
   }
   if (!(await store.save(room, previous)))
     return json(res, 409, { error: "The room changed. Try again." });

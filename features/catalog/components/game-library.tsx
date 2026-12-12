@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { standardBoardLayout } from "../../../cards";
 import { catalog } from "../../../catalog";
 import { Board } from "../../linebound/components/board";
@@ -34,9 +35,9 @@ export function GameLibrary() {
           <p className="mt-4 max-w-xs text-lg leading-relaxed text-muted">
             {catalog.linebound.description}
           </p>
-          <Link className="button mt-6" href="/games/linebound">
-            Play Linebound
-          </Link>
+          <Button asChild className="mt-6">
+            <Link href="/games/linebound">Play Linebound</Link>
+          </Button>
         </div>
         <div
           className="rounded-xl border border-line bg-panel p-3 sm:p-5"

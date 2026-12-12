@@ -1,6 +1,14 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { PlayerCount } from "../../../game";
 
 export function LineboundRules({
@@ -10,34 +18,24 @@ export function LineboundRules({
   legacy?: boolean;
   playerCount?: PlayerCount;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const title = useId();
-
   return (
-    <>
-      <button
-        type="button"
-        className="secondary"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">How to play</Button>
+      </DialogTrigger>
+      <DialogContent
+        aria-describedby={undefined}
+        showCloseButton={false}
+        className="max-h-[85dvh] overflow-y-auto rounded-xl p-5 sm:p-6"
       >
-        How to play
-      </button>
-      <dialog
-        ref={dialog}
-        aria-labelledby={title}
-        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-line bg-panel p-5 text-ink backdrop:bg-black/55 sm:p-6"
-      >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 id={title} className="text-2xl font-bold tracking-tight">
+        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3">
+          <DialogTitle className="text-2xl font-bold tracking-tight">
             How to play Linebound
-          </h2>
-          <form method="dialog">
-            <button type="submit" className="secondary" autoFocus>
-              Close
-            </button>
-          </form>
-        </div>
+          </DialogTitle>
+          <DialogClose asChild>
+            <Button variant="outline">Close</Button>
+          </DialogClose>
+        </DialogHeader>
         <div className="space-y-4 leading-relaxed text-muted">
           <section>
             <h3 className="font-semibold text-ink">Play a card</h3>
@@ -80,7 +78,7 @@ export function LineboundRules({
             </p>
           </section>
         </div>
-      </dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

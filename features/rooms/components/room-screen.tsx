@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
 import { catalog } from "../../../catalog";
+import type { BoardOrientation } from "../../linebound/components/board";
 import { Linebound } from "../../linebound/components/match";
 import { LineboundRules } from "../../linebound/components/rules-dialog";
-import { Loader } from "../../ui/loader";
 import { roomRequest } from "../api";
 import type { Room } from "../types";
 import { NameForm } from "./name-form";
@@ -24,6 +29,17 @@ export function RoomClient({ code }: { code: string }) {
   >("connecting");
   const live = connection === "live";
   const [copied, setCopied] = useState(false);
+  const [orientation, setOrientation] = useState<BoardOrientation>("auto");
+  useEffect(() => {
+    try {
+      const savedOrientation = localStorage.getItem("sideboard-board-orientation");
+      if (savedOrientation === "landscape" || savedOrientation === "portrait") {
+        setOrientation(savedOrientation);
+      }
+    } catch {
+      // Use the responsive default if browser storage is unavailable.
+    }
+  }, []);
   const accept = (next: Room) =>
     setRoomUpdate((previous) => {
       if (previous && next.version <= previous.room.version) return previous;
@@ -92,7 +108,11 @@ export function RoomClient({ code }: { code: string }) {
     } catch (reason) {
       setError((reason as Error).message);
       try {
-        accept(await roomRequest(path));
+        const current = await roomRequest(path);
+        accept(current);
+        if (endpoint === "/next-round" && current.version > room.version && current.status === "playing") {
+          setError("");
+        }
       } catch {
         /* Keep the last visible match. */
       }
@@ -110,7 +130,7 @@ export function RoomClient({ code }: { code: string }) {
           </div>
         ) : (
           <div className="grid min-h-[40vh] place-items-center text-accent">
-            <Loader label="Loading room" className="size-10" />
+            <Spinner aria-label="Loading room" className="size-10 motion-reduce:animate-none" />
           </div>
         )}
       </main>
@@ -137,7 +157,7 @@ export function RoomClient({ code }: { code: string }) {
         </h1>
         <div className="flex flex-wrap items-center gap-3">
           {busy && room.game && (
-            <Loader label="Submitting game action" className="size-4 text-accent" />
+            <Spinner aria-label="Submitting game action" className="text-accent motion-reduce:animate-none" />
           )}
           {seat >= 0 && live && (
             <span className="text-sm font-semibold text-muted" role="status">
@@ -145,7 +165,29 @@ export function RoomClient({ code }: { code: string }) {
             </span>
           )}
           {seat >= 0 && connection === "connecting" && (
-            <Loader label="Connecting to room" className="size-4 text-accent" />
+            <Spinner aria-label="Connecting to room" className="text-accent motion-reduce:animate-none" />
+          )}
+          {room.game && (
+            <div className="flex items-center gap-2">
+              <Label htmlFor="board-orientation" className="text-muted">Board orientation</Label>
+              <NativeSelect
+                id="board-orientation"
+                value={orientation}
+                onChange={(event) => {
+                  const value = event.target.value as BoardOrientation;
+                  setOrientation(value);
+                  try {
+                    localStorage.setItem("sideboard-board-orientation", value);
+                  } catch {
+                    // The setting still applies until the page is closed.
+                  }
+                }}
+              >
+                <NativeSelectOption value="auto">Auto</NativeSelectOption>
+                <NativeSelectOption value="landscape">Landscape</NativeSelectOption>
+                <NativeSelectOption value="portrait">Portrait</NativeSelectOption>
+              </NativeSelect>
+            </div>
           )}
           <Rules
             playerCount={room.playerCount}
@@ -175,27 +217,29 @@ export function RoomClient({ code }: { code: string }) {
           key={room.version}
           room={room}
           animateMove={roomUpdate.animateMove}
+          orientation={orientation}
           busy={busy || !live}
           action={(action) => void submit("/action", { action })}
+          nextRound={() => void submit("/next-round", {})}
         />
       ) : (
         <>
           <div className="flex items-center gap-3">
-            <Loader label="Waiting for players" className="size-5 text-accent" />
+            <Spinner aria-label="Waiting for players" className="size-5 text-accent motion-reduce:animate-none" />
             <p role="status">
               {room.joinedCount} of {room.playerCount} seats filled
             </p>
           </div>
           <p>Share the invite link to fill the remaining seats.</p>
-          <input
-            className="my-4 block w-full"
+          <Input
+            className="my-4 min-h-11"
             aria-label="Invite link"
             readOnly
             value={location.href}
             onFocus={(e) => e.target.select()}
           />
-          <button
-            className="button"
+          <Button
+            type="button"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(location.href);
@@ -206,7 +250,7 @@ export function RoomClient({ code }: { code: string }) {
             }}
           >
             {copied ? "Copied" : "Copy invite link"}
-          </button>
+          </Button>
         </>
       )}
       {error && <p role="alert">{error}</p>}

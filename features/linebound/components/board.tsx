@@ -4,13 +4,25 @@ import { cardName, squareName } from "../utils";
 import { CardMark } from "./card-mark";
 import { PlayerChip, playerColorClass } from "./player-chip";
 
+export type BoardOrientation = "auto" | "landscape" | "portrait";
+
+const orientationClasses: Record<BoardOrientation, string> = {
+  auto: "md:landscape-board",
+  landscape: "landscape-board",
+  portrait: "",
+};
+const confettiColors = ["currentColor", "#fbbf24", "#fb7185", "#2dd4bf"];
+
 type Props = {
   game: Pick<LineboundView, "layout" | "board" | "claims" | "standardDeck">;
   seats?: string[];
   seatColors?: PlayerColor[];
+  orientation?: BoardOrientation;
   targets?: number[];
   cell?: number;
   moveBurst?: { cell: number; seat: number };
+  winner?: number;
+  celebrateWinner?: boolean;
   busy?: boolean;
   onSelect?: (cell: number) => void;
 };
@@ -19,20 +31,28 @@ export function Board({
   game,
   seats = [],
   seatColors = [],
+  orientation = "portrait",
   targets,
   cell,
   moveBurst,
+  winner,
+  celebrateWinner,
   busy,
   onSelect,
 }: Props) {
   const Tile = onSelect ? "button" : "span";
+  const winningCells =
+    winner === undefined
+      ? undefined
+      : new Set(game.claims[winner].flatMap((line) => line.cells));
   return (
     <div
-      className="grid grid-cols-10 gap-0.5 rounded-lg bg-table p-1 sm:gap-1 sm:p-2"
+      className={`relative grid w-full grid-cols-10 gap-0.5 justify-self-center rounded-lg bg-table p-1 sm:gap-1 sm:p-2 ${orientationClasses[orientation]}`}
       aria-label="Linebound board"
     >
       {game.layout.map((symbol, i) => {
         const owner = game.board[i];
+        const winning = winningCells?.has(i);
         const claimed = game.claims.some((lines) =>
           lines.some((line) => line.cells.includes(i)),
         );
@@ -52,7 +72,8 @@ export function Board({
             key={i}
             type="button"
             disabled={!legal || busy}
-            className={`relative grid w-full min-w-0 place-items-center rounded-sm border text-sm sm:border-2 sm:text-lg ${game.standardDeck ? "aspect-[5/7]" : "aspect-square"} ${tone} ${frame}`}
+            data-standard-deck={game.standardDeck}
+            className={`board-tile relative grid w-full min-w-0 place-items-center rounded-sm border text-sm sm:border-2 sm:text-lg ${tone} ${frame}`}
             aria-label={
               squareName(i) +
               ", " +
@@ -60,7 +81,7 @@ export function Board({
                 ? "shared corner"
                 : cardName(symbol, game.standardDeck)) +
               (owner === null ? "" : ", " + seats[owner]) +
-              (claimed ? ", claimed line" : "")
+              (winning ? ", winning line" : claimed ? ", claimed line" : "")
             }
             onClick={onSelect ? () => onSelect(i) : undefined}
           >
@@ -70,9 +91,15 @@ export function Board({
                 <PlayerChip
                   seat={owner}
                   color={seatColors[owner]}
-                  className={`aspect-square w-[55%] border border-white shadow-sm ${claimed ? "ring-2 ring-current" : ""}`}
+                  className={`aspect-square w-[var(--board-chip-width,55%)] border border-white shadow-sm ${claimed ? "ring-2 ring-current" : ""}`}
                 />
               </span>
+            )}
+            {winning && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-amber-400 ring-inset"
+              />
             )}
             {moveBurst?.cell === i && (
               <span
@@ -92,6 +119,24 @@ export function Board({
           </Tile>
         );
       })}
+      {celebrateWinner && winner !== undefined && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-lg motion-reduce:hidden ${playerColorClass(winner, seatColors[winner])}`}
+        >
+          {Array.from({ length: 36 }, (_, piece) => (
+            <span
+              key={piece}
+              className="win-confetti-piece"
+              style={{
+                left: `${(piece * 37) % 100}%`,
+                animationDelay: `${(piece % 9) * 55}ms`,
+                backgroundColor: confettiColors[piece % confettiColors.length],
+              }}
+            />
+          ))}
+        </span>
+      )}
     </div>
   );
 }

@@ -1,12 +1,16 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
 import {
   isPlayerColor,
   playerColors,
   type PlayerColor,
 } from "../../linebound/player-colors";
-import { Loader } from "../../ui/loader";
 
 export function NameForm({
   label,
@@ -33,11 +37,12 @@ export function NameForm({
   }
   return (
     <form className="mt-6" onSubmit={handle}>
-      <label className="mb-2 block text-muted" htmlFor="name">
+      <Label className="mb-2 text-muted" htmlFor="name">
         Display name
-      </label>
+      </Label>
       <div className="flex flex-wrap gap-2">
-        <input
+        <Input
+          className="min-h-11 w-auto max-w-full"
           id="name"
           name="name"
           required
@@ -46,31 +51,31 @@ export function NameForm({
           placeholder="Your name"
         />
         {children}
-        <select
+        <NativeSelect
           name="color"
           aria-label="Chip color"
-          className="min-h-11 rounded-lg border border-line bg-panel px-3"
+          className="min-h-11"
           disabled={busy}
         >
-          <option value="">Any chip color</option>
+          <NativeSelectOption value="">Any chip color</NativeSelectOption>
           {Object.entries(playerColors).map(([color, { label }]) => (
-            <option
+            <NativeSelectOption
               key={color}
               value={color}
               disabled={takenColors.some((taken) => taken === color)}
             >
               {label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <button className="button relative" disabled={busy} aria-busy={busy}>
+        </NativeSelect>
+        <Button type="submit" className="relative min-h-11" disabled={busy} aria-busy={busy}>
           <span className={busy ? "opacity-0" : undefined}>{label}</span>
           {busy && (
             <span className="absolute inset-0 grid place-items-center">
-              <Loader />
+              <Spinner aria-hidden="true" className="size-5 motion-reduce:animate-none" />
             </span>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   );

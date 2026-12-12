@@ -4,6 +4,8 @@ import pg from "pg";
 import type { PlayerColor } from "./features/linebound/player-colors.ts";
 import type { Match, PlayerCount } from "./game.ts";
 
+export type RoundScore = { wins: number[]; draws: number };
+
 export type Room = {
   code: string;
   version: number;
@@ -14,6 +16,7 @@ export type Room = {
     playerCount?: PlayerCount;
     seats: { name: string; hash: string; color?: PlayerColor }[];
     match: Match | null;
+    score?: RoundScore;
   };
 };
 const pgPool = process.env.DATABASE_URL

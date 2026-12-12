@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/raleway";
 import "./style.css";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -30,7 +32,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           >
             <Link
               href="/"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight"
+              className="flex items-center gap-2 font-display text-lg font-bold tracking-tight"
             >
               <span
                 aria-hidden="true"

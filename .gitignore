@@ -4,3 +4,10 @@ node_modules/
 *.sqlite*
 *.tsbuildinfo
 next-env.d.ts
+apk
+packaging
+packaging/windows/dist/
+packaging/android/.gradle/
+packaging/android/local.properties
+packaging/android/**/build/
+packaging/.tools/
