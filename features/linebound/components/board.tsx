@@ -20,7 +20,8 @@ type Props = {
   orientation?: BoardOrientation;
   targets?: number[];
   cell?: number;
-  moveBurst?: { cell: number; seat: number };
+  lastMove?: { cell: number; seat: number };
+  animateMove?: boolean;
   winner?: number;
   celebrateWinner?: boolean;
   busy?: boolean;
@@ -34,7 +35,8 @@ export function Board({
   orientation = "portrait",
   targets,
   cell,
-  moveBurst,
+  lastMove,
+  animateMove,
   winner,
   celebrateWinner,
   busy,
@@ -54,6 +56,7 @@ export function Board({
     >
       {game.layout.map((symbol, i) => {
         const owner = game.board[i];
+        const movedHere = lastMove?.cell === i;
         const winning = winningCells?.has(i);
         const claimed = game.claims.some((lines) =>
           lines.some((line) => line.cells.includes(i)),
@@ -82,7 +85,8 @@ export function Board({
                 ? "shared corner"
                 : cardName(symbol, game.standardDeck)) +
               (owner === null ? "" : ", " + seats[owner]) +
-              (winning ? ", winning line" : claimed ? ", claimed line" : "")
+              (winning ? ", winning line" : claimed ? ", claimed line" : "") +
+              (movedHere ? ", last move by " + seats[lastMove.seat] : "")
             }
             onClick={onSelect ? () => onSelect(i) : undefined}
           >
@@ -90,7 +94,7 @@ export function Board({
             {legal && (
               <span aria-hidden="true" className="legal-target-outline" />
             )}
-            {owner !== null && (
+            {!movedHere && owner !== null && (
               <span className="pointer-events-none absolute inset-0 grid place-items-center">
                 <PlayerChip
                   seat={owner}
@@ -105,13 +109,18 @@ export function Board({
                 className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-amber-400 ring-inset"
               />
             )}
-            {moveBurst?.cell === i && (
+            {movedHere && (
               <span
                 aria-hidden="true"
-                className={`move-burst ${playerColorClass(moveBurst.seat, seatColors[moveBurst.seat])}`}
+                className={`move-burst ${playerColorClass(lastMove.seat, seatColors[lastMove.seat])}`}
               >
-                <span className="move-burst-ring" />
-                <span className="move-burst-ring" />
+                <span className="last-move-marker" />
+                {animateMove && (
+                  <>
+                    <span className="move-burst-ring" />
+                    <span className="move-burst-ring" />
+                  </>
+                )}
               </span>
             )}
           </Tile>

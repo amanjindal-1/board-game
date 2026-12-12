@@ -89,7 +89,8 @@ export function Linebound({
         orientation={orientation}
         targets={myTurn ? card?.cells : undefined}
         cell={cell}
-        moveBurst={animateMove ? chipMove : undefined}
+        lastMove={chipMove}
+        animateMove={animateMove}
         winner={winner}
         celebrateWinner={animateMove && winner !== undefined}
         busy={busy}

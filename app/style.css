@@ -164,13 +164,24 @@
   }
 
   .legal-target-outline {
-    @apply pointer-events-none absolute inset-0 z-10 rounded-sm border-2 border-accent;
-    animation: legal-target-pulse 1.15s ease-in-out infinite alternate;
+    @apply pointer-events-none absolute inset-0 z-10 rounded-sm border-[3px] border-accent;
+    box-shadow: inset 0 0 0.4rem var(--color-accent);
+    animation: legal-target-pulse 1.1s ease-in-out infinite;
   }
 
   .move-burst {
     @apply pointer-events-none absolute top-1/2 left-1/2 z-10 aspect-square -translate-x-1/2 -translate-y-1/2;
     width: var(--board-chip-width, 55%);
+  }
+
+  .last-move-marker {
+    @apply absolute inset-1/4 rounded-full border-2 border-current;
+    filter: drop-shadow(0 0 1px var(--color-ink));
+  }
+
+  .last-move-marker::after {
+    @apply absolute inset-[18%] rounded-full border border-current;
+    content: "";
   }
 
   .move-burst-ring {
@@ -204,8 +215,11 @@
 }
 
 @keyframes legal-target-pulse {
-  from { opacity: 0.5; }
-  to { opacity: 1; box-shadow: inset 0 0 0.45rem var(--color-accent); }
+  0%, 100% { opacity: 0.65; }
+  45% {
+    opacity: 1;
+    box-shadow: inset 0 0 0.9rem var(--color-accent), 0 0 0.45rem var(--color-accent);
+  }
 }
 
 @keyframes move-burst-ring {
