@@ -10,7 +10,7 @@ import type { Room } from "../../rooms/types";
 import { CardMark } from "./card-mark";
 
 import { cardName, squareName } from "../utils";
-import { Board, type BoardOrientation } from "./board";
+import { Board, orientationClasses, type BoardOrientation } from "./board";
 import { PlayerChip } from "./player-chip";
 
 export function Linebound({
@@ -83,7 +83,7 @@ export function Linebound({
     });
   }
   return (
-    <div className="grid gap-6 md:flex md:justify-center">
+    <div className="grid gap-6 md:flex md:justify-between md:gap-0 md:[--round-panel-width:clamp(17rem,32%,32rem)] md:before:block md:before:max-w-[calc(var(--round-panel-width)+1.5rem)] md:before:grow">
       <Board
         game={game}
         seats={room.seats}
@@ -100,7 +100,7 @@ export function Linebound({
           else play(target);
         }}
       />
-      <aside className="min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5 md:w-[clamp(17rem,32%,32rem)] md:shrink-0">
+      <aside className="min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5 md:ml-6 md:w-(--round-panel-width) md:shrink-0">
         <div className="mb-4 border-b border-line pb-3">{controls}</div>
         <p className="mb-1 text-sm font-semibold text-muted">Round {round}</p>
         <div className={winner === undefined ? "mb-3" : "mb-4 flex items-center gap-3 rounded-lg bg-accent-soft px-3 py-4"}>
@@ -162,7 +162,7 @@ export function Linebound({
         ) : (
           <>
             <h3 className="my-3 font-bold">Your hand</h3>
-            <div className={`mb-4 gap-1.5 ${game.standardDeck ? "grid grid-cols-6 md:grid-cols-3" : "flex flex-wrap"}`}>
+            <div className={`hand-cards mb-4 flex flex-wrap ${orientationClasses[orientation]}`}>
               {game.hand.map((item) => (
                 <Button
                   type="button"
@@ -170,7 +170,7 @@ export function Linebound({
                   key={item.id}
                   className={`border border-line bg-square font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent ${
                     game.standardDeck
-                      ? "h-auto min-w-0 overflow-hidden rounded-sm border-0 p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
+                      ? "hand-card relative h-auto min-w-0 overflow-hidden rounded-sm border-0 p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
                       : "min-h-11 min-w-10 rounded-lg px-2"
                   }`}
                   aria-pressed={selected === item.id}
@@ -188,6 +188,7 @@ export function Linebound({
                     <CardMark
                       id={item.symbol}
                       standardDeck={game.standardDeck}
+                      board={game.standardDeck}
                     />
                   ) : (
                     cardName(item.symbol, game.standardDeck)

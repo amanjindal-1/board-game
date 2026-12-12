@@ -41,6 +41,7 @@
 
 @utility landscape-board {
   --board-card-ratio: 7 / 5;
+  --hand-card-scale: 1.4;
   --board-symbol-ratio: 7 / 5;
   --board-height: 90vh;
   --board-rows: repeat(10, minmax(0, 1fr));
@@ -128,6 +129,25 @@
   .board-tile {
     aspect-ratio: var(--board-tile-ratio);
     height: var(--board-tile-height, auto);
+    container-type: var(--board-tile-container, normal);
+  }
+
+  .hand-cards {
+    --hand-columns: 6;
+    --hand-gap: --spacing(1.5);
+    gap: var(--hand-gap);
+
+    @variant md {
+      --hand-columns: 3;
+    }
+  }
+
+  .hand-cards .hand-card {
+    width: calc(
+      (100% - (var(--hand-columns) - 1) * var(--hand-gap)) /
+      var(--hand-columns) * var(--hand-card-scale, 1)
+    );
+    aspect-ratio: var(--board-card-ratio, 5 / 7);
     container-type: var(--board-tile-container, normal);
   }
 

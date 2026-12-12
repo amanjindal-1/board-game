@@ -6,7 +6,7 @@ import { PlayerChip, playerColorClass } from "./player-chip";
 
 export type BoardOrientation = "auto" | "landscape" | "portrait";
 
-const orientationClasses: Record<BoardOrientation, string> = {
+export const orientationClasses: Record<BoardOrientation, string> = {
   auto: "md:landscape-board",
   landscape: "landscape-board",
   portrait: "",
