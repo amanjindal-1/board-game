@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rooms (
+  code TEXT PRIMARY KEY,
+  version INTEGER NOT NULL,
+  expires BIGINT NOT NULL,
+  data JSONB NOT NULL
+);

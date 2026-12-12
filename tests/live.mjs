@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import WebSocket from 'ws'
+
+const origin = process.env.TEST_ORIGIN || 'http://localhost:3000'
+async function request(path, payload, cookie) {
+  const response = await fetch(origin + '/api/rooms' + path, {
+    method: payload ? 'POST' : 'GET',
+    headers: {origin, 'content-type': 'application/json', ...(cookie && {cookie})},
+    body: payload && JSON.stringify(payload)
+  })
+  return {status: response.status, data: await response.json(), cookie: response.headers.get('set-cookie')?.split(';')[0]}
+}
+for (const playerCount of [2, 3]) await playMatch(playerCount)
+
+async function playMatch(playerCount) {
+  const host = await request('', {gameId: 'linebound', name: 'Host', ...(playerCount === 3 && {playerCount})})
+  assert.equal(host.status, 201)
+  const path = '/' + host.data.code
+  const contenders = await Promise.all(['Friend', 'Guest'].map(name => request(path + '/join', {name, version: 0})))
+  const friend = contenders.find(r => r.status === 200)
+  assert.ok(friend)
+  assert.deepEqual(contenders.map(r => r.status).sort(), [200, 409])
+  assert.equal((await request(path)).data.game, null)
+  const credentials = [host.cookie, friend.cookie]
+  if (playerCount === 3) {
+    assert.equal(friend.data.status, 'waiting')
+    assert.equal(friend.data.joinedCount, 2)
+    const third = await request(path + '/join', {name: 'Third', version: friend.data.version})
+    assert.equal(third.status, 200)
+    assert.equal(third.data.seat, 2)
+    assert.equal(third.data.status, 'playing')
+    credentials.push(third.cookie)
+  }
+  const room = await request(path)
+  assert.equal((await request(path + '/join', {name: 'Extra', version: room.data.version})).status, 409)
+  const clients = []
+  async function connect(cookie) {
+    const socket = new WebSocket(origin.replace(/^http/, 'ws') + '/live' + path, {origin, headers: {cookie}})
+    clients.push(socket)
+    return {socket, state: JSON.parse((await once(socket, 'message'))[0])}
+  }
+  try {
+    const sessions = await Promise.all(credentials.map(connect))
+    let current = sessions.map(session => session.state)
+    for (const {game} of current) assert.equal(game.hand.length, playerCount === 3 ? 6 : 7)
+    assert.equal(new Set(current.flatMap(({game}) => game.hand.map(card => card.id))).size, playerCount * (playerCount === 3 ? 6 : 7))
+    for (let i = 0; i < 300 && current[0].game.result === null; i++) {
+      const turn = current[0].game.turn
+      const {game, version} = current[turn]
+      const card = game.hand.find(card => card.cells.length) || game.hand.find(card => card.exchange)
+      const cell = card?.cells[0]
+      const line = card?.lines[cell]?.[0]
+      const action = cell !== undefined ? {type: 'play', cardId: card.id, cell, lineStart: line?.cells[0], direction: line?.direction}
+        : card ? {type: 'exchange', cardId: card.id} : {type: 'pass'}
+      const updates = sessions.map(({socket}) => once(socket, 'message'))
+      const response = await request(path + '/action', {version, action}, credentials[turn])
+      assert.equal(response.status, 200, JSON.stringify(response.data))
+      current = (await Promise.all(updates)).map(([data]) => JSON.parse(data))
+      for (const {game: updated} of current) assert.deepEqual(updated.board, current[0].game.board)
+      if (action.type !== 'exchange') assert.equal(current[0].game.turn, (turn + 1) % playerCount)
+      if (i === 0) assert.equal((await request(path + '/action', {version, action}, credentials[turn])).status, 409)
+    }
+    assert.notEqual(current[0].game.result, null, 'match finished')
+    for (const {game} of current) assert.equal(game.result, current[0].game.result)
+    const last = playerCount - 1
+    sessions[last].socket.close()
+    const reconnect = await connect(credentials[last])
+    assert.deepEqual(reconnect.state, current[last])
+    console.log(playerCount + '-player live match, seat race, private views, stale write and reconnect passed.')
+  } finally {
+    for (const socket of clients) socket.close()
+  }
+}

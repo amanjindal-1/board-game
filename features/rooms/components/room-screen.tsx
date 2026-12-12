@@ -1,0 +1,182 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { catalog } from "../../../catalog";
+import { Linebound } from "../../linebound/components/match";
+import { LineboundRules } from "../../linebound/components/rules-dialog";
+import { roomRequest } from "../api";
+import type { Room } from "../types";
+import { NameForm } from "./name-form";
+
+export function RoomClient({ code }: { code: string }) {
+  const path = "/api/rooms/" + code;
+  const [room, setRoom] = useState<Room>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const accept = (next: Room) =>
+    setRoom((previous) =>
+      !previous || next.version >= previous.version ? next : previous,
+    );
+  useEffect(() => {
+    let active = true;
+    roomRequest(path)
+      .then((result) => {
+        if (active) accept(result);
+      })
+      .catch((reason) => {
+        if (active) setError(reason.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  const seat = room?.seat ?? -1;
+  useEffect(() => {
+    if (seat < 0) return;
+    let socket: WebSocket;
+    let timer: ReturnType<typeof setTimeout>;
+    let active = true;
+    let wait = 500;
+    function connect() {
+      socket = new WebSocket(
+        (location.protocol === "https:" ? "wss://" : "ws://") +
+          location.host +
+          "/live/" +
+          code,
+      );
+      socket.onmessage = (event) => {
+        if (!active) return;
+        accept(JSON.parse(event.data));
+        setLive(true);
+        wait = 500;
+      };
+      socket.onclose = (event) => {
+        if (!active) return;
+        setLive(false);
+        if (event.code === 4004) {
+          setError("This room has expired.");
+          return;
+        }
+        timer = setTimeout(connect, wait);
+        wait = Math.min(wait * 2, 8000);
+      };
+    }
+    connect();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      socket.close();
+    };
+  }, [code, seat]);
+  async function submit(endpoint: string, data: object) {
+    if (!room || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      accept(
+        await roomRequest(path + endpoint, { ...data, version: room.version }),
+      );
+    } catch (reason) {
+      setError((reason as Error).message);
+      try {
+        accept(await roomRequest(path));
+      } catch {
+        /* Keep the last visible match. */
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!room)
+    return (
+      <main className="mx-auto max-w-2xl space-y-4 px-5 py-12">
+        <p role="status">{error || "Loading room…"}</p>
+        {error && <Link href="/">Back to games</Link>}
+      </main>
+    );
+  const Screen = screens[room.gameId];
+  const Rules = rules[room.gameId];
+  return (
+    <main
+      className={
+        room.game
+          ? "mx-auto max-w-5xl space-y-4 px-3 py-5 sm:px-5"
+          : "mx-auto max-w-2xl space-y-4 px-5 py-12"
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1
+          className={
+            room.game
+              ? "text-3xl font-bold tracking-tight"
+              : "text-5xl font-bold tracking-tighter"
+          }
+        >
+          {catalog[room.gameId].name}
+        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          {seat >= 0 && (
+            <span className="text-sm font-semibold text-muted" role="status">
+              {live ? "● Live" : "○ Connecting…"}
+            </span>
+          )}
+          <Rules playerCount={room.playerCount} legacy={room.game !== null && !room.game.standardDeck} />
+        </div>
+      </div>
+      {seat < 0 ? (
+        room.status === "waiting" ? (
+          <>
+            <p>You’ve been invited to a {room.playerCount}-player match. {room.joinedCount} of {room.playerCount} seats filled.</p>
+            <NameForm
+              label="Join room"
+              busy={busy}
+              submit={(name) => void submit("/join", { name })}
+            />
+          </>
+        ) : (
+          <p>This room is full.</p>
+        )
+      ) : room.game ? (
+        <Screen
+          key={room.version}
+          room={room}
+          busy={busy || !live}
+          action={(action) => void submit("/action", { action })}
+        />
+      ) : (
+        <>
+          <h2 className="text-xl font-semibold">Waiting for players</h2>
+          <p role="status">{room.joinedCount} of {room.playerCount} seats filled</p>
+          <p>Share the invite link to fill the remaining seats.</p>
+          <input
+            className="my-4 block w-full"
+            aria-label="Invite link"
+            readOnly
+            value={location.href}
+            onFocus={(e) => e.target.select()}
+          />
+          <button
+            className="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(location.href);
+                setCopied(true);
+              } catch {
+                setError("Select the invite link to copy it.");
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy invite link"}
+          </button>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </main>
+  );
+}
+
+const screens = { linebound: Linebound };
+const rules = { linebound: LineboundRules };

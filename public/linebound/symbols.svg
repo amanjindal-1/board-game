@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 192">
+  <symbol id="symbol-0" viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol>
+  <symbol id="symbol-1" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM2 16l20-8"/></symbol>
+  <symbol id="symbol-2" viewBox="0 0 24 24"><path d="M2 20L12 3l10 17zM8 10l4 4 4-4"/></symbol>
+  <symbol id="symbol-3" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 4l5 5m11-5-5 5m5 11-5-5M4 20l5-5"/></symbol>
+  <symbol id="symbol-4" viewBox="0 0 24 24"><path d="M3 9l4-5h10l4 5-9 12zM3 9h18m-13 0 4 12 4-12"/></symbol>
+  <symbol id="symbol-5" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></symbol>
+  <symbol id="symbol-6" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></symbol>
+  <symbol id="symbol-7" viewBox="0 0 24 24"><path d="M20 16A9 9 0 0 1 8 4a9 9 0 1 0 12 12z"/></symbol>
+  <symbol id="symbol-8" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="symbol-9" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-5 5 5 0 0 1 9 5z"/></symbol>
+  <symbol id="symbol-10" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="symbol-11" viewBox="0 0 24 24"><path d="M2 9q5-5 10 0t10 0M2 15q5-5 10 0t10 0"/></symbol>
+  <symbol id="symbol-12" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+  <symbol id="symbol-13" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="symbol-14" viewBox="0 0 24 24"><path d="M3 7l5 5 4-7 4 7 5-5-3 12H6z"/></symbol>
+  <symbol id="symbol-15" viewBox="0 0 24 24"><path d="M4 19C2 7 14 3 21 3c0 9-5 18-14 15m-3 3L16 9"/></symbol>
+  <symbol id="symbol-16" viewBox="0 0 24 24"><path d="M12 2c3 5 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 2 4 2 4z"/></symbol>
+  <symbol id="symbol-17" viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 4v14M4 14c0 5 4 7 8 7s8-2 8-7M7 10h10"/></symbol>
+  <symbol id="symbol-18" viewBox="0 0 24 24"><path d="M12 2l8 8-8 8-8-8zm0 16-2 4"/></symbol>
+  <symbol id="symbol-19" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></symbol>
+  <symbol id="symbol-20" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4-5 7-8 9-3-2-8-5-8-9V6z"/></symbol>
+  <symbol id="symbol-21" viewBox="0 0 24 24"><path d="M3 21l12-12m-9 9c-3-7 4-15 15-15 0 9-5 16-13 15"/></symbol>
+  <symbol id="symbol-22" viewBox="0 0 24 24"><path d="M12 12c-8-2-3-12 0-5 3-7 8 3 0 5 8-2 9 8 0 5-9 3-8-7 0-5z"/></symbol>
+  <symbol id="symbol-23" viewBox="0 0 24 24"><path d="M5 22V3h14l-3 5 3 5H5"/></symbol>
+  <g fill="none" stroke="#285d47" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#symbol-0" x="12" y="12" width="24" height="24"/>
+    <use href="#symbol-1" x="60" y="12" width="24" height="24"/>
+    <use href="#symbol-2" x="108" y="12" width="24" height="24"/>
+    <use href="#symbol-3" x="156" y="12" width="24" height="24"/>
+    <use href="#symbol-4" x="204" y="12" width="24" height="24"/>
+    <use href="#symbol-5" x="252" y="12" width="24" height="24"/>
+    <use href="#symbol-6" x="12" y="60" width="24" height="24"/>
+    <use href="#symbol-7" x="60" y="60" width="24" height="24"/>
+    <use href="#symbol-8" x="108" y="60" width="24" height="24"/>
+    <use href="#symbol-9" x="156" y="60" width="24" height="24"/>
+    <use href="#symbol-10" x="204" y="60" width="24" height="24"/>
+    <use href="#symbol-11" x="252" y="60" width="24" height="24"/>
+    <use href="#symbol-12" x="12" y="108" width="24" height="24"/>
+    <use href="#symbol-13" x="60" y="108" width="24" height="24"/>
+    <use href="#symbol-14" x="108" y="108" width="24" height="24"/>
+    <use href="#symbol-15" x="156" y="108" width="24" height="24"/>
+    <use href="#symbol-16" x="204" y="108" width="24" height="24"/>
+    <use href="#symbol-17" x="252" y="108" width="24" height="24"/>
+    <use href="#symbol-18" x="12" y="156" width="24" height="24"/>
+    <use href="#symbol-19" x="60" y="156" width="24" height="24"/>
+    <use href="#symbol-20" x="108" y="156" width="24" height="24"/>
+    <use href="#symbol-21" x="156" y="156" width="24" height="24"/>
+    <use href="#symbol-22" x="204" y="156" width="24" height="24"/>
+    <use href="#symbol-23" x="252" y="156" width="24" height="24"/>
+  </g>
+</svg>
