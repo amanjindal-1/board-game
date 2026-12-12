@@ -64,8 +64,8 @@ export function Board({
             ? "bg-accent-soft text-accent"
             : "bg-square text-muted";
         const frame =
-          legal || cell === i
-            ? "border-accent border-dashed"
+          cell === i
+            ? "border-accent"
             : owner !== null
               ? `border-current ${playerColorClass(owner, seatColors[owner])}`
               : "border-transparent";
@@ -87,6 +87,9 @@ export function Board({
             onClick={onSelect ? () => onSelect(i) : undefined}
           >
             <CardMark id={symbol} standardDeck={game.standardDeck} board />
+            {legal && (
+              <span aria-hidden="true" className="legal-target-outline" />
+            )}
             {owner !== null && (
               <span className="pointer-events-none absolute inset-0 grid place-items-center">
                 <PlayerChip
@@ -108,13 +111,7 @@ export function Board({
                 className={`move-burst ${playerColorClass(moveBurst.seat, seatColors[moveBurst.seat])}`}
               >
                 <span className="move-burst-ring" />
-                {Array.from({ length: 8 }, (_, spark) => (
-                  <span
-                    key={spark}
-                    className="move-burst-spark"
-                    style={{ rotate: `${spark * 45}deg` }}
-                  />
-                ))}
+                <span className="move-burst-ring" />
               </span>
             )}
           </Tile>

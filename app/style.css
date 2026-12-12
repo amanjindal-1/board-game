@@ -147,6 +147,7 @@
       (100% - (var(--hand-columns) - 1) * var(--hand-gap)) /
       var(--hand-columns) * var(--hand-card-scale, 1)
     );
+    max-width: calc(clamp(3rem, 9vh, 5.5rem) * var(--hand-card-scale, 1));
     aspect-ratio: var(--board-card-ratio, 5 / 7);
     container-type: var(--board-tile-container, normal);
   }
@@ -162,27 +163,23 @@
     filter: brightness(0.9);
   }
 
+  .legal-target-outline {
+    @apply pointer-events-none absolute inset-0 z-10 rounded-sm border-2 border-accent;
+    animation: legal-target-pulse 1.15s ease-in-out infinite alternate;
+  }
+
   .move-burst {
-    @apply pointer-events-none absolute inset-0 z-10;
+    @apply pointer-events-none absolute top-1/2 left-1/2 z-10 aspect-square -translate-x-1/2 -translate-y-1/2;
+    width: var(--board-chip-width, 55%);
   }
 
   .move-burst-ring {
-    @apply absolute inset-0 rounded-sm border-2 border-current;
+    @apply absolute inset-0 rounded-full border-2 border-current;
     animation: move-burst-ring 850ms ease-out both;
   }
 
-  .move-burst-spark {
-    @apply absolute inset-0;
-  }
-
-  .move-burst-spark::after {
-    @apply absolute top-1/2 left-1/2 h-2 w-1 rounded-full bg-current;
-    content: "";
-    animation: move-burst-spark 650ms ease-out both;
-  }
-
-  .move-burst-spark:nth-of-type(even)::after {
-    @apply bg-amber-400;
+  .move-burst-ring + .move-burst-ring {
+    animation-delay: 160ms;
   }
 
   .win-confetti-piece {
@@ -196,8 +193,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .move-burst-spark {
-      display: none;
+    .legal-target-outline {
+      animation: none;
     }
 
     .move-burst-ring {
@@ -206,34 +203,15 @@
   }
 }
 
-@keyframes move-burst-ring {
-  0% {
-    opacity: 0;
-    transform: scale(0.65);
-  }
-  20% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
-  }
+@keyframes legal-target-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; box-shadow: inset 0 0 0.45rem var(--color-accent); }
 }
 
-@keyframes move-burst-spark {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) translateY(-4px) scale(0.5);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) translateY(clamp(-36px, -5vw, -14px))
-      rotate(65deg);
-  }
+@keyframes move-burst-ring {
+  0% { opacity: 0; transform: scale(0.75); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2); }
 }
 
 @keyframes move-burst-fade {

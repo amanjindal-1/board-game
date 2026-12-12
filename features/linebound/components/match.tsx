@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Trophy } from "lucide-react";
 import { directions } from "../../../catalog";
 import type { Line } from "../../../game";
@@ -40,10 +41,7 @@ export function Linebound({
   const winner = typeof game.result === "number" ? game.result : undefined;
   const { wins, draws, roundsCompleted } = room.score;
   const round = roundsCompleted + Number(game.result === null);
-  const opponentChipMove =
-    latest && "cell" in latest && latest.seat !== room.seat
-      ? latest
-      : undefined;
+  const chipMove = latest && "cell" in latest ? latest : undefined;
   let moveDescription = "";
   if (latest) {
     const name = room.seats[latest.seat];
@@ -91,7 +89,7 @@ export function Linebound({
         orientation={orientation}
         targets={myTurn ? card?.cells : undefined}
         cell={cell}
-        moveBurst={animateMove ? opponentChipMove : undefined}
+        moveBurst={animateMove ? chipMove : undefined}
         winner={winner}
         celebrateWinner={animateMove && winner !== undefined}
         busy={busy}
@@ -117,7 +115,7 @@ export function Linebound({
         <p
           role="status"
           className={
-            opponentChipMove
+            chipMove
               ? "sr-only"
               : "rounded-md bg-square p-2 text-sm text-muted empty:hidden"
           }
@@ -217,20 +215,27 @@ export function Linebound({
               </Button>
             )}
             {cell !== undefined && choices.length > 1 && (
-              <div className="space-x-2">
-                <h3 className="my-3 font-bold">Choose a line to claim</h3>
-                {choices.map((line) => (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    key={line.cells.join(",")}
-                    disabled={busy}
-                    onClick={() => play(cell, line)}
-                  >
-                    {directions[line.direction]} · {squareName(line.cells[0])}
-                  </Button>
-                ))}
-              </div>
+              <Dialog open onOpenChange={(open) => { if (!open) setCell(undefined); }}>
+                <DialogContent className="max-h-[85dvh] overflow-y-auto">
+                  <DialogTitle>Choose a line to claim</DialogTitle>
+                  <DialogDescription>
+                    Placing your chip on {squareName(cell)} completes more than one line.
+                  </DialogDescription>
+                  <div className="flex flex-wrap gap-2">
+                    {choices.map((line) => (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        key={line.cells.join(",")}
+                        disabled={busy}
+                        onClick={() => play(cell, line)}
+                      >
+                        {directions[line.direction]} · {squareName(line.cells[0])}
+                      </Button>
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
             )}
           </>
         )}

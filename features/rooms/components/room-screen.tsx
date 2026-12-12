@@ -224,7 +224,7 @@ export function RoomClient({ code }: { code: string }) {
           animateMove={roomUpdate.animateMove}
           orientation={orientation}
           controls={controls}
-          busy={busy || !live}
+          busy={busy || connection === "expired"}
           action={(action) => void submit("/action", { action })}
           nextRound={() => void submit("/next-round", {})}
         />
