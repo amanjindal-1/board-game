@@ -13,7 +13,11 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" onClick={toggleTheme} className="secondary px-3 text-sm">
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="secondary px-3 text-sm"
+    >
       <span className="dark:hidden">Dark mode</span>
       <span className="hidden dark:inline">Light mode</span>
     </button>

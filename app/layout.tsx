@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ThemeToggle } from "./theme-toggle";
 import "./style.css";
+import { ThemeToggle } from "./theme-toggle";
 
 export const metadata = {
   title: "Sideboard | Games with friends",
@@ -12,11 +12,15 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `try {
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
           if (localStorage.getItem("sideboard-theme") === "dark") {
             document.documentElement.dataset.theme = "dark";
           }
-        } catch {}` }} />
+        } catch {}`,
+          }}
+        />
       </head>
       <body>
         <header className="border-b border-line">

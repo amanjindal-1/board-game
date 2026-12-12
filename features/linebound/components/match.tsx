@@ -29,7 +29,10 @@ export function Linebound({
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
   const latest = game.lastMove;
-  const opponentChipMove = latest && "cell" in latest && latest.seat !== room.seat ? latest : undefined;
+  const opponentChipMove =
+    latest && "cell" in latest && latest.seat !== room.seat
+      ? latest
+      : undefined;
   let moveDescription = "";
   if (latest) {
     const name = room.seats[latest.seat];
@@ -37,11 +40,16 @@ export function Linebound({
       const played = cardName(latest.symbol, game.standardDeck);
       const space = cardName(game.layout[latest.cell], game.standardDeck);
       const square = squareName(latest.cell);
-      const change = latest.type === "remove" ? "removed a chip from" : "placed a chip on";
+      const change =
+        latest.type === "remove" ? "removed a chip from" : "placed a chip on";
       moveDescription = `${name} played ${played} and ${change} ${space} (${square}).`;
-      if (latest.line) moveDescription += ` Claimed a line starting at ${squareName(latest.line.cells[0])}.`;
+      if (latest.line)
+        moveDescription += ` Claimed a line starting at ${squareName(latest.line.cells[0])}.`;
     } else {
-      moveDescription = latest.type === "pass" ? `${name} passed.` : `${name} exchanged a blocked card.`;
+      moveDescription =
+        latest.type === "pass"
+          ? `${name} passed.`
+          : `${name} exchanged a blocked card.`;
     }
   }
   const status =
@@ -85,7 +93,14 @@ export function Linebound({
         >
           {status}
         </h2>
-        <p role="status" className={opponentChipMove ? "sr-only" : "rounded-md bg-square p-2 text-sm text-muted empty:hidden"}>
+        <p
+          role="status"
+          className={
+            opponentChipMove
+              ? "sr-only"
+              : "rounded-md bg-square p-2 text-sm text-muted empty:hidden"
+          }
+        >
           {moveDescription}
         </p>
         {room.seats.map((name, index) => (
@@ -129,7 +144,10 @@ export function Linebound({
                   }}
                 >
                   {game.standardDeck || item.symbol < 24 ? (
-                    <CardMark id={item.symbol} standardDeck={game.standardDeck} />
+                    <CardMark
+                      id={item.symbol}
+                      standardDeck={game.standardDeck}
+                    />
                   ) : (
                     cardName(item.symbol, game.standardDeck)
                   )}

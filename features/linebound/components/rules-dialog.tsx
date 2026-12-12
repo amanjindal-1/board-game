@@ -3,7 +3,13 @@
 import { useId, useRef } from "react";
 import type { PlayerCount } from "../../../game";
 
-export function LineboundRules({ legacy = false, playerCount }: { legacy?: boolean; playerCount?: PlayerCount }) {
+export function LineboundRules({
+  legacy = false,
+  playerCount,
+}: {
+  legacy?: boolean;
+  playerCount?: PlayerCount;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
 
@@ -38,12 +44,17 @@ export function LineboundRules({ legacy = false, playerCount }: { legacy?: boole
             <p>
               {playerCount === undefined
                 ? "Start with seven cards each in a two-player match or six each in a three-player match."
-                : playerCount === 3 ? "Start with six cards each." : "Start with seven cards each."}
-              {" "}Play a card to place a chip on an empty matching square, then draw a replacement. Turns go clockwise.
+                : playerCount === 3
+                  ? "Start with six cards each."
+                  : "Start with seven cards each."}{" "}
+              Play a card to place a chip on an empty matching square, then draw
+              a replacement. Turns go clockwise.
             </p>
           </section>
           <section>
-            <h3 className="font-semibold text-ink">{legacy ? "Use Bridge or Break" : "Use a Jack"}</h3>
+            <h3 className="font-semibold text-ink">
+              {legacy ? "Use Bridge or Break" : "Use a Jack"}
+            </h3>
             <p>
               {legacy
                 ? "Bridge places a chip next to yours. Break removes an unclaimed opponent chip next to yours. Both work horizontally or vertically and exclude shared corners."
@@ -64,7 +75,8 @@ export function LineboundRules({ legacy = false, playerCount }: { legacy?: boole
               Before playing, you may exchange one regular card if all its
               matching squares are occupied. If you have no legal play, pass.
               The discards are shuffled when the deck runs out. If all players
-              pass in a row or the board fills without a winner, the match is a draw.
+              pass in a row or the board fills without a winner, the match is a
+              draw.
             </p>
           </section>
         </div>

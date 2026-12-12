@@ -5,17 +5,24 @@ import { useEffect, useState } from "react";
 import { catalog } from "../../../catalog";
 import { Linebound } from "../../linebound/components/match";
 import { LineboundRules } from "../../linebound/components/rules-dialog";
+import { Loader } from "../../ui/loader";
 import { roomRequest } from "../api";
 import type { Room } from "../types";
 import { NameForm } from "./name-form";
 
 export function RoomClient({ code }: { code: string }) {
   const path = "/api/rooms/" + code;
-  const [roomUpdate, setRoomUpdate] = useState<{ room: Room; animateMove: boolean }>();
+  const [roomUpdate, setRoomUpdate] = useState<{
+    room: Room;
+    animateMove: boolean;
+  }>();
   const room = roomUpdate?.room;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [live, setLive] = useState(false);
+  const [connection, setConnection] = useState<
+    "connecting" | "live" | "expired"
+  >("connecting");
+  const live = connection === "live";
   const [copied, setCopied] = useState(false);
   const accept = (next: Room) =>
     setRoomUpdate((previous) => {
@@ -52,16 +59,17 @@ export function RoomClient({ code }: { code: string }) {
       socket.onmessage = (event) => {
         if (!active) return;
         accept(JSON.parse(event.data));
-        setLive(true);
+        setConnection("live");
         wait = 500;
       };
       socket.onclose = (event) => {
         if (!active) return;
-        setLive(false);
         if (event.code === 4004) {
+          setConnection("expired");
           setError("This room has expired.");
           return;
         }
+        setConnection("connecting");
         timer = setTimeout(connect, wait);
         wait = Math.min(wait * 2, 8000);
       };
@@ -94,9 +102,17 @@ export function RoomClient({ code }: { code: string }) {
   }
   if (!room)
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-5 py-12">
-        <p role="status">{error || "Loading room…"}</p>
-        {error && <Link href="/">Back to games</Link>}
+      <main className="mx-auto max-w-2xl px-5 py-12">
+        {error ? (
+          <div className="space-y-4">
+            <p role="alert">{error}</p>
+            <Link href="/">Back to games</Link>
+          </div>
+        ) : (
+          <div className="grid min-h-[40vh] place-items-center text-accent">
+            <Loader label="Loading room" className="size-10" />
+          </div>
+        )}
       </main>
     );
   const Screen = screens[room.gameId];
@@ -120,18 +136,30 @@ export function RoomClient({ code }: { code: string }) {
           {catalog[room.gameId].name}
         </h1>
         <div className="flex flex-wrap items-center gap-3">
-          {seat >= 0 && (
+          {busy && room.game && (
+            <Loader label="Submitting game action" className="size-4 text-accent" />
+          )}
+          {seat >= 0 && live && (
             <span className="text-sm font-semibold text-muted" role="status">
-              {live ? "● Live" : "○ Connecting…"}
+              ● Live
             </span>
           )}
-          <Rules playerCount={room.playerCount} legacy={room.game !== null && !room.game.standardDeck} />
+          {seat >= 0 && connection === "connecting" && (
+            <Loader label="Connecting to room" className="size-4 text-accent" />
+          )}
+          <Rules
+            playerCount={room.playerCount}
+            legacy={room.game !== null && !room.game.standardDeck}
+          />
         </div>
       </div>
       {seat < 0 ? (
         room.status === "waiting" ? (
           <>
-            <p>You’ve been invited to a {room.playerCount}-player match. {room.joinedCount} of {room.playerCount} seats filled.</p>
+            <p>
+              You’ve been invited to a {room.playerCount}-player match.{" "}
+              {room.joinedCount} of {room.playerCount} seats filled.
+            </p>
             <NameForm
               label="Join room"
               busy={busy}
@@ -152,8 +180,12 @@ export function RoomClient({ code }: { code: string }) {
         />
       ) : (
         <>
-          <h2 className="text-xl font-semibold">Waiting for players</h2>
-          <p role="status">{room.joinedCount} of {room.playerCount} seats filled</p>
+          <div className="flex items-center gap-3">
+            <Loader label="Waiting for players" className="size-5 text-accent" />
+            <p role="status">
+              {room.joinedCount} of {room.playerCount} seats filled
+            </p>
+          </div>
           <p>Share the invite link to fill the remaining seats.</p>
           <input
             className="my-4 block w-full"

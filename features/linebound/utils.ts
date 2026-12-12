@@ -1,8 +1,9 @@
-import { symbols } from "../../catalog";
 import { playingCards } from "../../cards";
+import { symbols } from "../../catalog";
 
 export function cardName(symbol: number, standardDeck?: boolean) {
-  if (!standardDeck) return symbol === 24 ? "Bridge" : symbol === 25 ? "Break" : symbols[symbol];
+  if (!standardDeck)
+    return symbol === 24 ? "Bridge" : symbol === 25 ? "Break" : symbols[symbol];
   const { rank, suit } = playingCards[symbol];
   return rank[0].toUpperCase() + rank.slice(1) + " of " + suit;
 }

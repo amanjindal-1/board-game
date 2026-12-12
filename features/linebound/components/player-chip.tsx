@@ -1,6 +1,13 @@
-import { defaultPlayerColors, playerColors, type PlayerColor } from "../player-colors";
+import {
+  defaultPlayerColors,
+  playerColors,
+  type PlayerColor,
+} from "../player-colors";
 
-export function playerColorClass(seat: number, color = defaultPlayerColors[seat]) {
+export function playerColorClass(
+  seat: number,
+  color = defaultPlayerColors[seat],
+) {
   return playerColors[color].className;
 }
 

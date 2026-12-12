@@ -4,7 +4,10 @@ import { catalog } from "../../../catalog";
 import { Board } from "../../linebound/components/board";
 import type { LineboundView } from "../../linebound/types";
 
-const preview: Pick<LineboundView, "layout" | "board" | "claims" | "standardDeck"> = {
+const preview: Pick<
+  LineboundView,
+  "layout" | "board" | "claims" | "standardDeck"
+> = {
   standardDeck: true,
   layout: standardBoardLayout,
   board: Array.from({ length: 100 }, (_, i) =>
