@@ -21,7 +21,7 @@ export function CardMark({
         className={
           board
             ? "board-card-face"
-            : "block h-full max-h-14 w-full object-contain"
+            : "block h-auto w-full"
         }
       />
     );

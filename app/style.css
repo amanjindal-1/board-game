@@ -46,7 +46,6 @@
   --board-face-height: 140%;
   --board-face-rotation: 90deg;
   --board-chip-width: 40%;
-  max-width: max(15rem, calc((100dvh - 11rem) * 1.4));
 }
 
 @layer base {

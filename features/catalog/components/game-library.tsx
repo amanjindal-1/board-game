@@ -23,8 +23,8 @@ const preview: Pick<
 
 export function GameLibrary() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10 md:py-16">
-      <section className="grid items-center gap-8 md:grid-cols-[4fr_5fr] md:gap-14">
+    <main className="flex flex-1 flex-col px-5 py-10 md:py-16">
+      <section className="grid items-center gap-8 md:flex-1 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:gap-14">
         <div>
           <p className="mb-3 text-sm font-semibold text-muted">
             2 or 3 players · Private rooms

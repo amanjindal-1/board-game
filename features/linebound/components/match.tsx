@@ -81,7 +81,7 @@ export function Linebound({
     });
   }
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
+    <div className="grid gap-6 md:flex-1 md:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]">
       <Board
         game={game}
         seats={room.seats}
@@ -165,7 +165,11 @@ export function Linebound({
                   type="button"
                   variant="outline"
                   key={item.id}
-                  className="min-h-11 min-w-10 rounded-lg border border-line bg-square px-2 font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+                  className={`min-h-11 min-w-10 rounded-lg border border-line bg-square font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent ${
+                    game.standardDeck
+                      ? "h-auto w-14 overflow-hidden p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
+                      : "px-2"
+                  }`}
                   aria-pressed={selected === item.id}
                   disabled={!myTurn || busy}
                   aria-label={

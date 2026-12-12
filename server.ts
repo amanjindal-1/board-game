@@ -7,7 +7,6 @@ import {
   type ServerResponse,
 } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
-import { redirect, sessionExpiry, showLogin, signIn } from "./auth.ts";
 import {
   defaultPlayerColors,
   isPlayerColor,
@@ -104,7 +103,7 @@ function json(res: ServerResponse, status: number, value: unknown) {
   });
   res.end(JSON.stringify(value));
 }
-async function readBody(req: IncomingMessage) {
+async function body(req: IncomingMessage) {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
@@ -112,10 +111,7 @@ async function readBody(req: IncomingMessage) {
     if (size > 4096) throw Error("Request too large.");
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString();
-}
-async function body(req: IncomingMessage) {
-  const data = JSON.parse(await readBody(req));
+  const data = JSON.parse(Buffer.concat(chunks).toString());
   if (!data || typeof data !== "object" || Array.isArray(data))
     throw Error("Invalid request.");
   return data;
@@ -134,8 +130,7 @@ function setSeat(res: ServerResponse, room: Room, token: string) {
   );
 }
 async function request(req: IncomingMessage, res: ServerResponse) {
-  const url = new URL(req.url || "/", "http://localhost");
-  const path = url.pathname;
+  const path = new URL(req.url || "/", "http://localhost").pathname;
   if (path === "/health") {
     try {
       await store.health();
@@ -144,24 +139,6 @@ async function request(req: IncomingMessage, res: ServerResponse) {
       return json(res, 503, { ok: false });
     }
   }
-  if (path === "/login") {
-    const next = url.searchParams.get("next");
-    if (req.method === "GET") return showLogin(res, next);
-    if (req.method !== "POST") return json(res, 405, { error: "Method not allowed." });
-    if (!originOK(req)) return json(res, 403, { error: "Invalid origin." });
-    if (req.headers["content-type"]?.split(";")[0] !== "application/x-www-form-urlencoded")
-      return json(res, 415, { error: "Invalid form encoding." });
-    const form = await readBody(req).catch(() => null);
-    if (form === null) return json(res, 400, { error: "Invalid sign-in request." });
-    const secure = Boolean(process.env.RENDER || process.env.APP_ORIGIN?.startsWith("https:"));
-    return signIn(res, new URLSearchParams(form), next, secure);
-  }
-  if (!sessionExpiry(req)) {
-    if (path.startsWith("/api/") || req.method !== "GET" && req.method !== "HEAD")
-      return json(res, 401, { error: "Sign in to Sideboard first." });
-    return redirect(res, "/login?next=" + encodeURIComponent(path + url.search), 302);
-  }
-  res.setHeader("Cache-Control", "private, no-store");
   if (!path.startsWith("/api/rooms")) return render(req, res);
   if (req.method === "POST" && !originOK(req))
     return json(res, 403, { error: "Invalid origin." });
@@ -285,8 +262,6 @@ const server = createServer((req, res) => {
   });
 });
 server.on("upgrade", async (req, socket, head) => {
-  const authExpires = sessionExpiry(req);
-  if (!authExpires) return socket.destroy();
   const match = /^\/live\/([a-f0-9]{18})$/.exec(req.url || "");
   if (!match) {
     if (dev) return app.getUpgradeHandler()(req, socket, head);
@@ -302,7 +277,7 @@ server.on("upgrade", async (req, socket, head) => {
       const peer = {
         code: room.code,
         seat: seat as Seat,
-        expires: Math.min(Number(room.expires), authExpires),
+        expires: Number(room.expires),
         alive: true,
       };
       peers.set(ws, peer);
@@ -324,7 +299,7 @@ server.on("upgrade", async (req, socket, head) => {
 setInterval(() => {
   for (const [socket, peer] of peers) {
     if (!peer.alive) socket.terminate();
-    else if (peer.expires <= Date.now()) socket.close(4004, "Room or session expired");
+    else if (peer.expires <= Date.now()) socket.close(4004, "Room expired");
     else {
       peer.alive = false;
       socket.ping();

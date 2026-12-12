@@ -4,7 +4,7 @@ import { CreateRoom } from "./create-room";
 
 export function GameDetails({ gameId }: { gameId: "linebound" }) {
   return (
-    <main className="mx-auto max-w-2xl space-y-4 px-5 py-12 md:py-16">
+    <main className="flex-1 space-y-4 px-5 py-12 md:py-16">
       <p className="text-sm font-semibold text-muted">
         2 or 3 players · Private rooms
       </p>

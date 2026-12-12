@@ -47,7 +47,7 @@ export function Board({
       : new Set(game.claims[winner].flatMap((line) => line.cells));
   return (
     <div
-      className={`relative grid w-full grid-cols-10 gap-0.5 justify-self-center rounded-lg bg-table p-1 sm:gap-1 sm:p-2 ${orientationClasses[orientation]}`}
+      className={`relative grid w-full grid-cols-10 gap-0.5 self-start rounded-lg bg-table p-1 sm:gap-1 sm:p-2 ${orientationClasses[orientation]}`}
       aria-label="Linebound board"
     >
       {game.layout.map((symbol, i) => {

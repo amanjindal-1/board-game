@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import WebSocket from 'ws'
-import { signIn } from './sign-in.mjs'
 
 const origin = process.env.TEST_ORIGIN || 'http://localhost:3000'
-const session = await signIn(origin)
-const cookies = seat => seat ? session + '; ' + seat : session
 async function request(path, payload, cookie) {
   const response = await fetch(origin + '/api/rooms' + path, {
     method: payload ? 'POST' : 'GET',
-    headers: {origin, 'content-type': 'application/json', cookie: cookies(cookie)},
+    headers: {origin, 'content-type': 'application/json', ...(cookie && {cookie})},
     body: payload && JSON.stringify(payload)
   })
   return {status: response.status, data: await response.json(), cookie: response.headers.get('set-cookie')?.split(';')[0]}
@@ -40,10 +37,10 @@ async function playMatch(playerCount) {
   assert.equal((await request(path + '/join', {name: 'Extra', version: room.data.version})).status, 409)
   const clients = []
   const socketUrl = origin.replace(/^http/, 'ws') + '/live' + path
-  const unsigned = new WebSocket(socketUrl, {origin, headers: {cookie: host.cookie}})
-  await once(unsigned, 'error')
+  const spectator = new WebSocket(socketUrl, {origin})
+  await once(spectator, 'error')
   async function connect(cookie) {
-    const socket = new WebSocket(socketUrl, {origin, headers: {cookie: cookies(cookie)}})
+    const socket = new WebSocket(socketUrl, {origin, headers: {cookie}})
     clients.push(socket)
     return {socket, state: JSON.parse((await once(socket, 'message'))[0])}
   }

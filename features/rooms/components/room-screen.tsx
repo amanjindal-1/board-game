@@ -122,14 +122,14 @@ export function RoomClient({ code }: { code: string }) {
   }
   if (!room)
     return (
-      <main className="mx-auto max-w-2xl px-5 py-12">
+      <main className="flex flex-1 flex-col px-5 py-12">
         {error ? (
           <div className="space-y-4">
             <p role="alert">{error}</p>
             <Link href="/">Back to games</Link>
           </div>
         ) : (
-          <div className="grid min-h-[40vh] place-items-center text-accent">
+          <div className="grid flex-1 place-items-center text-accent">
             <Spinner aria-label="Loading room" className="size-10 motion-reduce:animate-none" />
           </div>
         )}
@@ -141,8 +141,8 @@ export function RoomClient({ code }: { code: string }) {
     <main
       className={
         room.game
-          ? "mx-auto max-w-5xl space-y-4 px-3 py-5 sm:px-5"
-          : "mx-auto max-w-2xl space-y-4 px-5 py-12"
+          ? "flex flex-1 flex-col gap-4 px-3 py-5 sm:px-5"
+          : "flex-1 space-y-4 px-5 py-12"
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

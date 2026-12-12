@@ -24,11 +24,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           }}
         />
       </head>
-      <body>
+      <body className="flex min-h-dvh flex-col">
         <header className="border-b border-line">
           <nav
             aria-label="Main navigation"
-            className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"
+            className="flex h-16 items-center justify-between px-5"
           >
             <Link
               href="/"

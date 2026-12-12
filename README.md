@@ -6,9 +6,7 @@ Sideboard is a private multiplayer game hub. Linebound is the first game.
 
 Use Node.js 24. Run `npm ci` followed by `npm run dev`, then open [localhost:3000](http://localhost:3000). To join as a friend, use a separate browser profile or private window. Local development uses SQLite by default. Set `DATABASE_URL` and run `npm run migrate` to use Postgres.
 
-Sideboard requires a shared sign-in as `admin`. The server verifies the password using the salted scrypt hash in `auth.ts`. Sessions last 24 hours and expire when the server restarts. Each player still chooses a name when joining a room.
-
-Run `npm test` for rules tests and `npm run build` to check the production build. Set `TEST_APP_PASSWORD` in your shell to the shared password, then run `node tests/smoke.mjs` after building to verify the sign-in and play full scripted matches over WebSockets.
+Run `npm test` for rules tests and `npm run build` to check the production build. Run `node tests/smoke.mjs` after building to verify direct access to the game and play full scripted matches over WebSockets.
 
 The interface uses Tailwind CSS and native HTML controls wrapped in React components. New Linebound matches use individual card SVGs in `public/linebound/cards` from [Austin Gabriel’s Public Domain and CC0 Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/tree/3765067c32fcef42a30e87022332db729658e7cd). The upstream license is bundled with the artwork. Matches started with the symbol deck keep their original cards and rules.
 

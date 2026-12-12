@@ -42,7 +42,7 @@ export function NameForm({
       </Label>
       <div className="flex flex-wrap gap-2">
         <Input
-          className="min-h-11 w-auto max-w-full"
+          className="min-h-11 min-w-0 grow basis-40"
           id="name"
           name="name"
           required
