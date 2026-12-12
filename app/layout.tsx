@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "./theme-toggle";
 import "./style.css";
 
 export const metadata = {
@@ -9,7 +10,14 @@ export const metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try {
+          if (localStorage.getItem("sideboard-theme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+          }
+        } catch {}` }} />
+      </head>
       <body>
         <header className="border-b border-line">
           <nav
@@ -28,12 +36,15 @@ export default function Layout({ children }: { children: ReactNode }) {
               </span>
               Sideboard
             </Link>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-muted hover:text-ink"
-            >
-              Games
-            </Link>
+            <div className="flex items-center gap-3 sm:gap-5">
+              <Link
+                href="/"
+                className="text-sm font-semibold text-muted hover:text-ink"
+              >
+                Games
+              </Link>
+              <ThemeToggle />
+            </div>
           </nav>
         </header>
         {children}

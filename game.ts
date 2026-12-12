@@ -1,12 +1,16 @@
 import { randomInt } from 'node:crypto';
-import { jackEffect, playingCards } from './cards.ts'
+import { jackEffect, playingCards, standardBoardLayout } from './cards.ts'
 
 export type Seat = number
 export type PlayerCount = 2 | 3
 export type Card = { id: number; symbol: number }
 export type Line = { cells: number[]; direction: number }
+type LastMove =
+  | { seat: Seat; type: 'pass' | 'exchange' }
+  | { seat: Seat; type: 'place' | 'remove'; symbol: number; cell: number; line?: Line }
 export type Match = {
   standardDeck?: true
+  lastMove?: LastMove
   layout: number[]; board: (Seat | null)[]; hands: Card[][]; deck: Card[]; discard: Card[]
   turn: Seat; claims: Line[][]; exchanged: boolean; passes: number; result: Seat | 'draw' | null
 }
@@ -19,11 +23,10 @@ function shuffle<T>(items: T[]) {
   return items
 }
 export function initial(playerCount: PlayerCount = 2): Match {
-  const symbols = shuffle(Array.from({ length: 96 }, (_, i) => i % 48))
   const deck = shuffle(Array.from({ length: 104 }, (_, id) => ({ id, symbol: id % playingCards.length })))
   return {
     standardDeck: true,
-    layout: Array.from({ length: 100 }, (_, i) => corner(i) ? -1 : symbols.pop()!),
+    layout: [...standardBoardLayout],
     board: Array(100).fill(null), hands: Array.from({ length: playerCount }, () => deck.splice(0, playerCount === 3 ? 6 : 7)), deck, discard: [],
     turn: randomInt(playerCount), claims: Array.from({ length: playerCount }, () => []), exchanged: false, passes: 0, result: null
   }
@@ -77,7 +80,7 @@ export function view(s: Match, seat: Seat) {
     }
   })
   return {
-    standardDeck: s.standardDeck, layout: s.layout, board: s.board, claims: s.claims, turn: s.turn, result: s.result, hand,
+    standardDeck: s.standardDeck, layout: s.layout, board: s.board, claims: s.claims, turn: s.turn, result: s.result, hand, lastMove: s.lastMove,
     opponentCount: s.hands.reduce((count, hand, index) => index === seat ? count : count + hand.length, 0),
     canPass: active && hand.every(card => !card.cells.length)
   }
@@ -87,6 +90,7 @@ export function move(original: Match, seat: Seat, action: Record<string, unknown
   const s = structuredClone(original)
   if (action.type === 'pass') {
     if (s.hands[seat].some(card => targets(s, seat, card).length)) throw Error('You have a legal play.')
+    s.lastMove = { seat, type: 'pass' }
     if (++s.passes === s.hands.length) s.result = 'draw'
   } else {
     const hand = s.hands[seat]
@@ -99,20 +103,22 @@ export function move(original: Match, seat: Seat, action: Record<string, unknown
       draw(s, seat)
       s.discard.push(card)
       s.exchanged = true
+      s.lastMove = { seat, type: 'exchange' }
       return s
     }
     const cell = action.cell
     if (action.type !== 'play' || typeof cell !== 'number' || !cells.includes(cell)) throw Error('Choose a legal square.')
     if (effect(s, card) === 'remove') {
       s.board[cell] = null
+      s.lastMove = { seat, type: 'remove', symbol: card.symbol, cell }
     } else {
       const choices = lines(s, seat, cell)
       const line = choices.length === 1 ? choices[0] : choices.find(line => line.cells[0] === action.lineStart && line.direction === action.direction)
       if (choices.length && !line) throw Error('Choose a line to claim.')
       s.board[cell] = seat
       if (line) s.claims[seat].push(line)
-      const requiredLines = s.hands.length === 3 ? 1 : 2
-      if (s.claims[seat].length >= requiredLines) s.result = seat
+      s.lastMove = { seat, type: 'place', symbol: card.symbol, cell, line }
+      if (line) s.result = seat
       else if (s.board.every((owner, i) => owner !== null || corner(i))) s.result = 'draw'
     }
     hand.splice(hand.indexOf(card), 1)

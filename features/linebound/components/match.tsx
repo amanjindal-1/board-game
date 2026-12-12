@@ -26,6 +26,21 @@ export function Linebound({
   const card = game.hand.find((item) => item.id === selected);
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
+  const latest = game.lastMove;
+  let moveDescription = "";
+  if (latest) {
+    const name = room.seats[latest.seat];
+    if ("cell" in latest) {
+      const played = cardName(latest.symbol, game.standardDeck);
+      const space = cardName(game.layout[latest.cell], game.standardDeck);
+      const square = squareName(latest.cell);
+      const change = latest.type === "remove" ? "removed a chip from" : "placed a chip on";
+      moveDescription = `${name} played ${played} and ${change} ${space} (${square}).`;
+      if (latest.line) moveDescription += ` Claimed a line starting at ${squareName(latest.line.cells[0])}.`;
+    } else {
+      moveDescription = latest.type === "pass" ? `${name} passed.` : `${name} exchanged a blocked card.`;
+    }
+  }
   const status =
     game.result === "draw"
       ? "Draw"
@@ -65,6 +80,9 @@ export function Linebound({
         >
           {status}
         </h2>
+        <p role="status" className="rounded-md bg-square p-2 text-sm text-muted empty:hidden">
+          {moveDescription}
+        </p>
         {room.seats.map((name, index) => (
           <div
             className="flex items-center gap-3 border-b border-line py-2 wrap-anywhere"

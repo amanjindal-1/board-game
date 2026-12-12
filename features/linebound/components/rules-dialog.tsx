@@ -55,11 +55,7 @@ export function LineboundRules({ legacy = false, playerCount }: { legacy?: boole
             <p>
               Make five in a row across, down, or diagonally. A shared corner
               can count toward the five. If your move completes several lines,
-              choose one. Claimed chips are protected from removal.{" "}
-              {playerCount === undefined
-                ? "Claim two lines to win in 1v1 or one line to win with three players."
-                : playerCount === 3 ? "Claim one line to win." : "Claim two lines to win."}
-              {playerCount !== 3 && " In 1v1, the lines can run in the same direction and share up to one space."}
+              choose one. The first player to claim a line wins.
             </p>
           </section>
           <section>

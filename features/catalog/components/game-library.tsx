@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { standardBoardLayout } from "../../../cards";
 import { catalog } from "../../../catalog";
 import { Board } from "../../linebound/components/board";
 import type { LineboundView } from "../../linebound/types";
 
 const preview: Pick<LineboundView, "layout" | "board" | "claims" | "standardDeck"> = {
   standardDeck: true,
-  layout: Array.from({ length: 100 }, (_, i) =>
-    [0, 9, 90, 99].includes(i) ? -1 : (i * 7 + Math.floor(i / 10)) % 48,
-  ),
+  layout: standardBoardLayout,
   board: Array.from({ length: 100 }, (_, i) =>
     [23, 34, 45, 56, 67].includes(i)
       ? 0

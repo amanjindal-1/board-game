@@ -13,6 +13,14 @@ test('layout and deck have all copies and seven private cards per seat', () => {
   assert.equal('hands' in view(game, 0), false)
 })
 
+test('new matches use the horizontally flipped board and target its matching squares', () => {
+  const game = initial()
+  assert.deepEqual(game.layout, initial(3).layout)
+  assert.deepEqual(game.layout.flatMap((symbol, cell) => symbol === -1 ? [cell] : []), [0, 9, 90, 99])
+  assert.deepEqual(targets(game, 0, {id: 0, symbol: 0}), [75, 80]) // Ace of clubs
+  assert.deepEqual(targets(game, 0, {id: 47, symbol: 47}), [29, 31]) // King of spades
+})
+
 test('Two-eyed Jacks can place anywhere open and claim a corner line', () => {
   const s = initial()
   s.turn = 0
@@ -23,25 +31,17 @@ test('Two-eyed Jacks can place anywhere open and claim a corner line', () => {
   assert.equal(targets(s, 0, s.hands[0][0]).includes(0), false)
   const next = move(s, 0, {type: 'play', cardId: 109, cell: 4})
   assert.deepEqual(next.claims[0][0].cells, [0, 1, 2, 3, 4])
-  next.turn = 0
-  next.hands[0] = [{id: 110, symbol: 49}]
-  for (const cell of [15, 25, 35, 45]) next.board[cell] = 0
-  assert.equal(move(next, 0, {type: 'play', cardId: 110, cell: 55}).result, 0)
+  assert.equal(next.result, 0)
 })
 
-test('1v1 accepts parallel lines and allows at most one shared space', () => {
+test('1v1 needs five in a row to win', () => {
   const s = initial()
   s.turn = 0
   s.hands[0] = [{id: 109, symbol: 48}]
-  s.claims[0] = [{cells: [11, 12, 13, 14, 15], direction: 0}]
-  for (const cell of [11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24]) s.board[cell] = 0
-
+  for (const cell of [21, 22, 23]) s.board[cell] = 0
+  assert.equal(move(s, 0, {type: 'play', cardId: 109, cell: 24}).result, null)
+  s.board[24] = 0
   assert.equal(move(s, 0, {type: 'play', cardId: 109, cell: 25}).result, 0)
-  assert.equal(move(s, 0, {type: 'play', cardId: 109, cell: 18}).result, null)
-  s.board[18] = 0
-  const options = view(s, 0).hand[0].lines[19]
-  assert.deepEqual(options.map(line => line.cells), [[15, 16, 17, 18, 19]])
-  assert.equal(move(s, 0, {type: 'play', cardId: 109, cell: 19}).result, 0)
 })
 
 test('One-eyed Jacks remove unprotected opponents without adjacency', () => {
@@ -54,7 +54,9 @@ test('One-eyed Jacks remove unprotected opponents without adjacency', () => {
   s.claims[1] = [{cells: [14, 15, 16, 17, 18], direction: 0}]
   assert.deepEqual(targets(s, 0, card), [12, 24])
   assert.deepEqual(targets(s, 0, {...card, symbol: 51}), [12, 24])
-  assert.equal(move(s, 0, {type: 'play', cardId: 109, cell: 12}).board[12], null)
+  const next = move(s, 0, {type: 'play', cardId: 109, cell: 12})
+  assert.equal(next.board[12], null)
+  assert.deepEqual(view(next, 1).lastMove, {seat: 0, type: 'remove', symbol: 50, cell: 12})
   assert.throws(() => move(s, 0, {type: 'play', cardId: 109, cell: 14}))
 })
 
@@ -67,10 +69,11 @@ test('exchange reshuffles the discard and only one exchange is allowed', () => {
   s.discard = [{id: 2, symbol: 2}]
   const next = move(s, 0, {type: 'exchange', cardId: 0})
   assert.deepEqual(next.hands[0].map(card => card.id), [1, 2])
+  assert.deepEqual(view(next, 1).lastMove, {seat: 0, type: 'exchange'})
   assert.throws(() => move(next, 0, {type: 'exchange', cardId: 1}))
 })
 
-test('select an overlapping line or draw after two forced passes', () => {
+test('choose a line when a winning placement completes two lines', () => {
   const s = initial()
   s.turn = 0
   s.hands = [[{id: 109, symbol: 48}], []]
@@ -78,8 +81,14 @@ test('select an overlapping line or draw after two forced passes', () => {
   assert.throws(() => move(s, 0, {type: 'play', cardId: 109, cell: 45}), /choose a line/i)
   const next = move(s, 0, {type: 'play', cardId: 109, cell: 45, direction: 1, lineStart: 25})
   assert.equal(next.claims[0][0].direction, 1)
-  next.hands[0] = []
-  assert.equal(move(move(next, 1, {type: 'pass'}), 0, {type: 'pass'}).result, 'draw')
+  assert.equal(next.result, 0)
+})
+
+test('1v1 draws after two forced passes', () => {
+  const s = initial()
+  s.turn = 0
+  s.hands = [[], []]
+  assert.equal(move(move(s, 0, {type: 'pass'}), 1, {type: 'pass'}).result, 'draw')
 })
 
 test('three seats receive six cards and take turns clockwise', () => {

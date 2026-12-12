@@ -1,7 +1,7 @@
-const shapes = [
-  "rounded-full bg-player-one",
-  "rotate-45 scale-[.83] rounded-[19%] bg-player-two",
-  "rounded-sm bg-player-three",
+export const playerColors = [
+  "text-player-one",
+  "text-player-two",
+  "text-player-three",
 ];
 
 export function PlayerChip({
@@ -14,7 +14,7 @@ export function PlayerChip({
   return (
     <span
       aria-hidden="true"
-      className={`inline-block shrink-0 ${shapes[seat]} ${className}`}
+      className={`inline-block shrink-0 rounded-full bg-current ${playerColors[seat]} ${className}`}
     />
   );
 }

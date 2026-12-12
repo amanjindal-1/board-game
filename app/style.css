@@ -1,24 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ground: #f3f4f0;
-  --color-panel: #fcfcf9;
-  --color-ink: #202622;
-  --color-muted: #555e56;
-  --color-line: #c1c9be;
-  --color-accent: #a13d31;
-  --color-on-accent: #fff8f5;
-  --color-accent-soft: #f5ded8;
-  --color-table: #dce4d9;
-  --color-square: #edf1e9;
-  --color-player-one: #285d47;
-  --color-player-two: #a13d31;
-  --color-player-three: #345c98;
+  --color-ground: #f0f7ff;
+  --color-panel: #ffffff;
+  --color-ink: #112144;
+  --color-muted: #425576;
+  --color-line: #a9bfdc;
+  --color-accent: #344bd2;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #cedaff;
+  --color-table: #bfd9f7;
+  --color-square: #e0eeff;
+  --color-player-one: #007b65;
+  --color-player-two: #bb315e;
+  --color-player-three: #344bd2;
 }
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
   html {
     @apply scheme-light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ground: #10182d;
+    --color-panel: #192541;
+    --color-ink: #f3f7ff;
+    --color-muted: #becdea;
+    --color-line: #52698f;
+    --color-accent: #afbbff;
+    --color-on-accent: #121b39;
+    --color-accent-soft: #34487f;
+    --color-table: #253c61;
+    --color-square: #324a70;
+    --color-player-one: #52e6bc;
+    --color-player-two: #ff89a8;
+    --color-player-three: #aab9ff;
   }
 
   body {
