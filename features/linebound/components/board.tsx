@@ -1,4 +1,3 @@
-import type { Ref } from "react";
 import type { PlayerColor } from "../player-colors";
 import type { LineboundView } from "../types";
 import { cardName, squareName } from "../utils";
@@ -15,7 +14,6 @@ const orientationClasses: Record<BoardOrientation, string> = {
 const confettiColors = ["currentColor", "#fbbf24", "#fb7185", "#2dd4bf"];
 
 type Props = {
-  ref?: Ref<HTMLDivElement>;
   game: Pick<LineboundView, "layout" | "board" | "claims" | "standardDeck">;
   seats?: string[];
   seatColors?: PlayerColor[];
@@ -30,7 +28,6 @@ type Props = {
 };
 
 export function Board({
-  ref,
   game,
   seats = [],
   seatColors = [],
@@ -50,7 +47,6 @@ export function Board({
       : new Set(game.claims[winner].flatMap((line) => line.cells));
   return (
     <div
-      ref={ref}
       className={`linebound-board relative grid w-full grid-cols-10 self-start rounded-lg bg-table ${orientationClasses[orientation]}`}
       data-standard-deck={game.standardDeck || undefined}
       data-playable={!!onSelect || undefined}

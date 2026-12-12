@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
 import { directions } from "../../../catalog";
@@ -17,6 +17,7 @@ export function Linebound({
   room,
   animateMove,
   orientation,
+  controls,
   busy,
   action,
   nextRound,
@@ -24,6 +25,7 @@ export function Linebound({
   room: Room;
   animateMove: boolean;
   orientation: BoardOrientation;
+  controls: ReactNode;
   busy: boolean;
   action: (data: object) => void;
   nextRound: () => void;
@@ -31,18 +33,6 @@ export function Linebound({
   const game = room.game!;
   const [selected, setSelected] = useState<number>();
   const [cell, setCell] = useState<number>();
-  const [handCardWidth, setHandCardWidth] = useState<number>();
-  const measureBoardCard = useCallback((board: HTMLDivElement | null) => {
-    const face = board?.querySelector<HTMLImageElement>(".board-card-face");
-    if (!face) return;
-
-    const observer = new ResizeObserver(([entry]) => {
-      // The unrotated width keeps hand cards upright at the board's scale.
-      setHandCardWidth(entry.contentRect.width);
-    });
-    observer.observe(face);
-    return () => observer.disconnect();
-  }, []);
   const card = game.hand.find((item) => item.id === selected);
   const choices = cell === undefined ? [] : card?.lines[cell] || [];
   const myTurn = game.result === null && game.turn === room.seat;
@@ -93,9 +83,8 @@ export function Linebound({
     });
   }
   return (
-    <div className="grid gap-6 md:flex-1 md:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]">
+    <div className="grid gap-6 md:flex md:justify-center">
       <Board
-        ref={measureBoardCard}
         game={game}
         seats={room.seats}
         seatColors={room.seatColors}
@@ -111,7 +100,8 @@ export function Linebound({
           else play(target);
         }}
       />
-      <aside className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+      <aside className="min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5 md:w-[clamp(17rem,32%,32rem)] md:shrink-0">
+        <div className="mb-4 border-b border-line pb-3">{controls}</div>
         <p className="mb-1 text-sm font-semibold text-muted">Round {round}</p>
         <div className={winner === undefined ? "mb-3" : "mb-4 flex items-center gap-3 rounded-lg bg-accent-soft px-3 py-4"}>
           {winner !== undefined && (
@@ -172,7 +162,7 @@ export function Linebound({
         ) : (
           <>
             <h3 className="my-3 font-bold">Your hand</h3>
-            <div className="mb-4 flex flex-wrap gap-1.5">
+            <div className={`mb-4 gap-1.5 ${game.standardDeck ? "grid grid-cols-6 md:grid-cols-3" : "flex flex-wrap"}`}>
               {game.hand.map((item) => (
                 <Button
                   type="button"
@@ -180,10 +170,9 @@ export function Linebound({
                   key={item.id}
                   className={`border border-line bg-square font-semibold disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent ${
                     game.standardDeck
-                      ? "h-auto w-14 overflow-hidden rounded-sm border-0 p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
+                      ? "h-auto min-w-0 overflow-hidden rounded-sm border-0 p-0 aria-pressed:ring-2 aria-pressed:ring-accent"
                       : "min-h-11 min-w-10 rounded-lg px-2"
                   }`}
-                  style={game.standardDeck ? { width: handCardWidth } : undefined}
                   aria-pressed={selected === item.id}
                   disabled={!myTurn || busy}
                   aria-label={

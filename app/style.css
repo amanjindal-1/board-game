@@ -42,8 +42,12 @@
 @utility landscape-board {
   --board-card-ratio: 7 / 5;
   --board-symbol-ratio: 7 / 5;
-  --board-face-width: 71.4286%;
-  --board-face-height: 140%;
+  --board-height: 90vh;
+  --board-rows: repeat(10, minmax(0, 1fr));
+  --board-tile-height: 100%;
+  --board-tile-container: size;
+  --board-face-width: 100cqh;
+  --board-face-height: 100cqw;
   --board-face-rotation: 90deg;
   --board-chip-width: 40%;
 }
@@ -114,17 +118,21 @@
     /* Account for the nine gaps and outer padding before scaling the tiles. */
     --board-grid-spacing: calc(9 * var(--board-gap) + 2 * var(--board-padding));
     max-width: calc(
-      (95vh - var(--board-grid-spacing)) * (var(--board-tile-ratio)) +
+      (90vh - var(--board-grid-spacing)) * (var(--board-tile-ratio)) +
       var(--board-grid-spacing)
     );
+    height: var(--board-height, auto);
+    grid-template-rows: var(--board-rows, none);
   }
 
   .board-tile {
     aspect-ratio: var(--board-tile-ratio);
+    height: var(--board-tile-height, auto);
+    container-type: var(--board-tile-container, normal);
   }
 
   .board-card-face {
-    @apply pointer-events-none absolute top-1/2 left-1/2 max-w-none object-fill;
+    @apply pointer-events-none absolute top-1/2 left-1/2 max-w-none object-contain;
     width: var(--board-face-width, 100%);
     height: var(--board-face-height, 100%);
     transform: translate(-50%, -50%) rotate(var(--board-face-rotation, 0deg));

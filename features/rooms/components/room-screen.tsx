@@ -137,6 +137,47 @@ export function RoomClient({ code }: { code: string }) {
     );
   const Screen = screens[room.gameId];
   const Rules = rules[room.gameId];
+  const controls = (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {busy && room.game && (
+        <Spinner aria-label="Submitting game action" className="text-accent motion-reduce:animate-none" />
+      )}
+      {seat >= 0 && live && (
+        <span className="text-sm font-semibold text-muted" role="status">
+          ● Live
+        </span>
+      )}
+      {seat >= 0 && connection === "connecting" && (
+        <Spinner aria-label="Connecting to room" className="text-accent motion-reduce:animate-none" />
+      )}
+      {room.game && (
+        <div className="flex items-center gap-2">
+          <Label htmlFor="board-orientation" className="text-muted">Board orientation</Label>
+          <NativeSelect
+            id="board-orientation"
+            value={orientation}
+            onChange={(event) => {
+              const value = event.target.value as BoardOrientation;
+              setOrientation(value);
+              try {
+                localStorage.setItem("sideboard-board-orientation", value);
+              } catch {
+                // The setting still applies until the page is closed.
+              }
+            }}
+          >
+            <NativeSelectOption value="auto">Auto</NativeSelectOption>
+            <NativeSelectOption value="landscape">Landscape</NativeSelectOption>
+            <NativeSelectOption value="portrait">Portrait</NativeSelectOption>
+          </NativeSelect>
+        </div>
+      )}
+      <Rules
+        playerCount={room.playerCount}
+        legacy={room.game !== null && !room.game.standardDeck}
+      />
+    </div>
+  );
   return (
     <main
       className={
@@ -145,7 +186,7 @@ export function RoomClient({ code }: { code: string }) {
           : "flex-1 space-y-4 px-5 py-12"
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={room.game ? "contents" : "flex flex-wrap items-center justify-between gap-2"}>
         <h1
           className={
             room.game
@@ -157,45 +198,7 @@ export function RoomClient({ code }: { code: string }) {
         >
           {catalog[room.gameId].name}
         </h1>
-        <div className="ml-auto flex flex-wrap items-center gap-3">
-          {busy && room.game && (
-            <Spinner aria-label="Submitting game action" className="text-accent motion-reduce:animate-none" />
-          )}
-          {seat >= 0 && live && (
-            <span className="text-sm font-semibold text-muted" role="status">
-              ● Live
-            </span>
-          )}
-          {seat >= 0 && connection === "connecting" && (
-            <Spinner aria-label="Connecting to room" className="text-accent motion-reduce:animate-none" />
-          )}
-          {room.game && (
-            <div className="flex items-center gap-2">
-              <Label htmlFor="board-orientation" className="text-muted">Board orientation</Label>
-              <NativeSelect
-                id="board-orientation"
-                value={orientation}
-                onChange={(event) => {
-                  const value = event.target.value as BoardOrientation;
-                  setOrientation(value);
-                  try {
-                    localStorage.setItem("sideboard-board-orientation", value);
-                  } catch {
-                    // The setting still applies until the page is closed.
-                  }
-                }}
-              >
-                <NativeSelectOption value="auto">Auto</NativeSelectOption>
-                <NativeSelectOption value="landscape">Landscape</NativeSelectOption>
-                <NativeSelectOption value="portrait">Portrait</NativeSelectOption>
-              </NativeSelect>
-            </div>
-          )}
-          <Rules
-            playerCount={room.playerCount}
-            legacy={room.game !== null && !room.game.standardDeck}
-          />
-        </div>
+        {!room.game && controls}
       </div>
       {seat < 0 ? (
         room.status === "waiting" ? (
@@ -220,6 +223,7 @@ export function RoomClient({ code }: { code: string }) {
           room={room}
           animateMove={roomUpdate.animateMove}
           orientation={orientation}
+          controls={controls}
           busy={busy || !live}
           action={(action) => void submit("/action", { action })}
           nextRound={() => void submit("/next-round", {})}
